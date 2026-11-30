@@ -20,15 +20,18 @@ Using UCS and A* algorithms, the agent searches for the lowest-cost (time-effici
    - position
    - brake_temp
 3. Crew
-   - tires
+   - tires_avail
    - pitbox
-   - weather
-   - lane
+   - weather_temp
+   - weather_cond
+   - lane_pos
    - memory
 4. Crew Member Status
-5. Driver Habits
-   - how the driver tends to stop in the box
-   - the speed they come in to bring the car to a stop
+   - speed_factor
+   - wheel_outcomes - record of each member's normal, slow, and stuck-wheel outcomes
+6. Driver Habits
+   - method_pitbox how the driver tends to stop in the box
+   - speed_enter - the speed they come in to bring the car to a stop
 
 ## Agent Output:
 - An ordered, time-stamped action plan with crew assignments
