@@ -43,6 +43,14 @@ class PitState(object):
     def __repr__(self):
         return (f"stopped={self.car_stopped} up={self.car_up} wheels={self.wheels_done} released={self.released} t={self.elapsed}")
 
+    # copy_state is created so we can changed the copy of the same values as s 
+    def copy_state(s):
+        return PitState(s.car_stopped, s.car_up, s.wheels_done, s.debris_clear, d.released, s.lane_clear, s.elapsed)
+
+
+# Inputs for One Stop, not part of the search state 
+
+
     
     
 
