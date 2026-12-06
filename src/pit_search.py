@@ -102,6 +102,51 @@ class PitStopProblem(Search_problem):
 
             return arcs
 
+      # h(s) = r x (smallest wheel cost among unused ready members) + 0.3 released.
+      # a relaxed problem ignores debris, raising and waiting, and ive every remaining wheel the fastest unused member 
+      # never overestimates and drios by at most the cost of any action, pruning is safe
+      def heuristic(self, s):
+            if not self.use_heuristic or s.released:
+                  return 0
+            used = members_used(s)
+            unused = []
+            for m in self.params.ready:
+                  if m not in used:
+                        unused.append(m)
+            r = wheels_left(s)
+            if r > len(unused):
+                  return math.inf
+            if r == 0:
+                  return RELEASE_TIME
+            cheapest = min(self.wheel_cost[m] for m in unused)
+            return r * cheapest + RELEASE_TIME
+
+      # copy of s with the action's time added to elapsed (and lane_clear updated).
+      def next_state(self,s,cost):
+            s2 = copy_state(s)
+            s2.elapsed = round(s.elapsed + cost,3)
+            s2.lane_clear = s2.elapsed >= self.params.lane_free_at
+            return s2
+
+      # run UCS or A* and return the measurements
+      # path, total cost, states explored, runtime in ms, and whether a path was found
+      def run_search(params, algorithm = "astar", start=None, wheel_cost = None):
+            problem = PitStopProblem(params, start, wheel_cost, algorithm = "astar")
+            searcher = SearcherMPP(problem)
+            t0 = time.perf_counter()
+            path = searcher.search() #returns none when frontier is empty 
+            runtime_ms = (time.perf_counter() - t0) * 1000
+            result = {"algorithm" : algorithm, "found" : path is not None, "path" : path, "cost" : None, "expanded" : searcher.num_expanded, 
+                      "runtime_ms" : round(runtime_ms,3)}
+
+            if path is not None:
+                  result["cost"] = round(path.cost, 3)
+            return result
+
+            
+            
+            
+
       
       
             
