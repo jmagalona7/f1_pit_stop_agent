@@ -28,8 +28,12 @@ class PitState(object):
                      self.debris_clear = debris_clear
                      self.released = released
                      self.lane_clear = lane_clear
-                     self.elapsed = elapsed 
+                     self.elapsed = elapsed
+                     
+    # every field except elapsed , explored-set key             
+    def key(self):
+        return (self.car_stopped, self.car_up, self.wheels_done, self.debris_clear, self.released, self.lane_clear)
 
-    
+    def __eq__(self,other):
 
 
