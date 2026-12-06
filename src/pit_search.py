@@ -84,7 +84,25 @@ class PitStopProblem(Search_problem):
                                           s2 = self.next_state(s, cost)
                                           done = list(s.wheels_done)
                                           done[i] = m 
-            
+                                          s2.wheels_done = tuple(done)
+                                          action = f"change_wheel ({WHEELS[i], m{m})"
+                                          arcs.append(Arc(s,s2,cost * (1 + TIE_BREAK), action))
+
+            all_done = None not in s.wheels_done
+            if all_done and s.car_up and not s.released:
+                  if s.lane_clear: #hard constraint 4
+                        s2 = self.next_state(s, RELEASE_TIME)
+                        s2.car_up = False
+                        s2.released = True
+                        arcs.append(Arc(s,s2, RELEASE_TIME, "lower_car_and_release"))
+                  else:
+                        wait = round(self.params.lane_free_at - s.elapsed, 3)
+                        s2 = self.next_state(s, wait)
+                        arcs.append(Arc(s,s2, wait, "hold"))
+
+            return arcs
+
+      
       
             
             
