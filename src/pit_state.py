@@ -66,7 +66,34 @@ class PitParams(object):
                      self.brake_temps = tuple(brake_temps)
                      self.max_time = max_time 
 
+    #used by the UI before changing inputs - new PitParams with the same values as p 
     def copy_params(p):
+        return PitParams(p.speed_factors, p.ready, p.debris_present, p.lane_free_at, p.rain, p.tires, p.speed, p.speed_limit,
+                         p.brake_temps, p.max_time)
+
+    # initial state - car in the pit lane, nothing done yet 
+    def initital_state(params):
+        return PitState(debris_clear = not params.debris_present, lane_clear = (0.0 >= params.lane_free_at))
+
+    # list of the crew ids that have already changed a wheel in this stop
+    def members_used(state):
+        used = []
+        for m in state.wheels_done:
+            if m is not None:
+                used.append(m)
+        return used 
+
+    # how many wheels still need to be changed 
+    def wheels_left(state):
+        return state.wheels_done.count(None)
+
+    #random speed factors between 0.8 and 1.4 drawne with a Fixed Speed
+    def make_crew(speed=42,n=6):
+        random_speed = random.Random()
+        crew = {}
+        for m in range(n):
+            crew[m] = round(random_speed.uniform(0.8,1.4),2)
+        return crew
                      
                      
 
