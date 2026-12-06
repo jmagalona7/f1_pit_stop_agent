@@ -35,5 +35,15 @@ class PitState(object):
         return (self.car_stopped, self.car_up, self.wheels_done, self.debris_clear, self.released, self.lane_clear)
 
     def __eq__(self,other):
+        return isinstance(other,PitState) and self.key() = other.key()
+
+    def __hash__(self):
+        return hash(self.key())
+
+    def __repr__(self):
+        return (f"stopped={self.car_stopped} up={self.car_up} wheels={self.wheels_done} released={self.released} t={self.elapsed}")
+
+    
+    
 
 
