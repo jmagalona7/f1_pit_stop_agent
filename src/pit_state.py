@@ -10,3 +10,26 @@ import random
 
 # fixed numbers based on our design 
 
+WHEELS = ("FL","FR","RL","RR") 
+BASE_WHEEL_TIME = 0.4 # base wheel change time for a member 
+APPROACH_TIME = 1.0 #approach_and_stop
+DEBRIS_TIME = 0.8 #clear_debris
+RAISE_TIME = 0.3 #raise_car
+RELEASE_TIME = 0.3 #lower_car_and_release
+
+# One Search Node
+class PitState(object):
+
+    def __init__(self, car_stopped=False, car_up=False, wheel_done=(None,None,None,None), debris_clear=True,
+                 released=False,lane_clear=True, elapsed=0.0):
+                     self.car_stopped = car_stopped
+                     self.car_up = car_up
+                     self.wheels_done = tuple(wheels_done)
+                     self.debris_clear = debris_clear
+                     self.released = released
+                     self.lane_clear = lane_clear
+                     self.elapsed = elapsed 
+
+    
+
+
