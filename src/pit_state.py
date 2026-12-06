@@ -48,8 +48,27 @@ class PitState(object):
         return PitState(s.car_stopped, s.car_up, s.wheels_done, s.debris_clear, d.released, s.lane_clear, s.elapsed)
 
 
-# Inputs for One Stop, not part of the search state 
+# Static Inputs for One Stop, not part of the search state 
+class PitParams(object):
 
+    def __init__(self, speed_factors, ready = (0,1,2,3,4,5), debris_present=False, lane_free_at = 0.0, 
+                 rain=False, tires=None, speed=78.0, speed_limit=80.0, brake_temps = (500,500,500,500), max_time=None):
+                     self.speed_factors = speed_factors # lower = faster
+                     self.ready = tuple(ready) #ids of crew members that are ready
+                     self.debris_present = debris_present 
+                     self.lane_free_at = lane_free_at
+                     self.rain = rain
+                     if tires is None:
+                         tires = {"medium" : 2, "intermediate" : 1}
+                     self.tires = tires
+                     self.speed = speed
+                     self.speed_limit = speed_limit
+                     self.brake_temps = tuple(brake_temps)
+                     self.max_time = max_time 
+
+    def copy_params(p):
+                     
+                     
 
     
     
