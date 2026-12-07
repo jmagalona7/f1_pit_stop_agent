@@ -1,1 +1,72 @@
+''' Pit Organizer (top layer)'''
+
+# Decision 1 : Did early checks pass? -> continue or reject
+# Decision 2 : Did search find a path? limit possible? -> continue or reject
+# Decision 3 : is the plan valid? -> never run an invalid plan
+# Decision 4 : The expected time vs the limit -> pick the plan, warn if needed 
+# Decision 5 : event during the stop -> replan from the current state
+
+from display import Displayable
+
+from pit_state import WHEELS, APPROACH_TIME, PitState
+from pit_search import run_search
+from pit_planner import path_to_plan, simulate, plan_to_text, retime
+from constraints import early_checks, validate_plan, soft_score
+from uncertainty import wheel_costs, member_probs, expected_plan_delay, choose, DELAY
+from middle_agents import TireSupplyAgent, CarApproachAgent, HazardAgent, CrewTaskAgent
+from monitor import SafetyMonitor
+
+MAX_REPLANS = 4
+
+#decision log - one row per call/decision
+class Trace(Displayable):
+  max_display_level = 0
+  
+  def __init__(self):
+    self.rows = []
+  
+  def add(self, module, decision, reason):
+    self.rows.append({"n": len(self.rows) + 1, "module": module, "decision": decision, "reason": reason})
+    self.display(1, f"[{len(self.rows)}] {module}: {decision} -- {reason}")
+
+# members who change a wheel in this plan 
+def crew_of(plan):
+  members = []
+  for step in plan:
+    if step.action == "change_wheel":
+      members.append(str(step.member))
+  return ",".join(members)
+
+#short fix to show with a rejection
+def suggest_fix(reason):
+  if "crew" in reason:
+    return "Wait for a fourth crew member to be ready."
+  if "intermediate" in reason or "wet" in reason:
+    return "Fit intermediates (and make sure a full set is in stock)."
+  if "stock" in reason:
+    return "Choose a compound with a full set in stock."
+  if "speed" in reason:
+    return "Driver must slow to the pit-lane limit before the speed line."
+return "Check the inputs and try again."
+
+# the result returned when the request cannot be carried out 
+def reject(trace, reason, min_stationary=None, fix=None, status="rejected"):
+  if fix is None:
+    fix = suggest_fix(reason)
+return {"status": status, "reason": reason, "min_stationary": min_stationary, "fix": fix, "trace": trace.rows}
+
+# the backup plan for the costliest outcome - a stuck nut 
+def backup_text(plan, ranked):
+  used = []
+  for step in plan:
+    if step.action == "change_wheel":
+      used.append(step.member)
+  spares = []
+  for m in ranked:
+    if m not in used:
+      spares.append(m)
+  return (f"If a wheel nut sticks (+{DELAY['stuck']}s), the monitor alerts the Pit Organizer, which replans the remaining wheels from that moment using the "
+          f"fastest unused members (spares: {spares}).")
+
+
 
