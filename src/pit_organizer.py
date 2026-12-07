@@ -47,7 +47,7 @@ def suggest_fix(reason):
   if "intermediate" in reason or "wet" in reason:
     return "Fit intermediates (and make sure a full set is in stock)."
   if "stock" in reason:
-    return "Choose a compound with a full set in stock."
+    return "Choose tires with a full set in stock."
   if "speed" in reason:
     return "Driver must slow to the pit-lane limit before the speed line."
 return "Check the inputs and try again."
