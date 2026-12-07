@@ -103,8 +103,8 @@ class PitStopProblem(Search_problem):
             return arcs
 
       # h(s) = r x (smallest wheel cost among unused ready members) + 0.3 released.
-      # a relaxed problem ignores debris, raising and waiting, and ive every remaining wheel the fastest unused member 
-      # never overestimates and drios by at most the cost of any action, pruning is safe
+      # a relaxed problem ignores debris, raising and waiting, and every remaining wheel the fastest unused member 
+      # never overestimates, pruning is safe
       def heuristic(self, s):
             if not self.use_heuristic or s.released:
                   return 0
@@ -121,13 +121,7 @@ class PitStopProblem(Search_problem):
             cheapest = min(self.wheel_cost[m] for m in unused)
             return r * cheapest + RELEASE_TIME
 
-      # copy of s with the action's time added to elapsed (and lane_clear updated).
-      def next_state(self,s,cost):
-            s2 = copy_state(s)
-            s2.elapsed = round(s.elapsed + cost,3)
-            s2.lane_clear = s2.elapsed >= self.params.lane_free_at
-            return s2
-
+      
       # run UCS or A* and return the measurements
       # path, total cost, states explored, runtime in ms, and whether a path was found
       def run_search(params, algorithm = "astar", start=None, wheel_cost = None):
