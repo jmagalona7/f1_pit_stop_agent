@@ -1,10 +1,10 @@
 ''' Pit Organizer (top layer)'''
 
 # Decision 1 : Did early checks pass? -> continue or reject
-# Decision 2 : Did search find a path? limit possible? -> continue or reject
-# Decision 3 : is the plan valid? -> never run an invalid plan
-# Decision 4 : The expected time vs the limit -> pick the plan, warn if needed 
-# Decision 5 : event during the stop -> replan from the current state
+# Decision 2 : Did search find a path? Can it meet the time limit? -> continue or reject
+# Decision 3 : is the plan valid/legal? -> never run an invalid plan
+# Decision 4 : Which plan should we use?  -> pick the plan, warn if needed 
+# Decision 5 : something went wrong during the stop, what is next? -> replan from the current state
 
 from display import Displayable
 
@@ -67,6 +67,18 @@ def backup_text(plan, ranked):
       spares.append(m)
   return (f"If a wheel nut sticks (+{DELAY['stuck']}s), the monitor alerts the Pit Organizer, which replans the remaining wheels from that moment using the "
           f"fastest unused members (spares: {spares}).")
+
+# Top Layer 
+class PitOrganizer(Displayable):
+  #algorithim is astar or ucs and mode is expected cost or best case
+  def __init__(self, memory, algorithim ="astar", mode="E", seed=42):
+    self.memory = memory
+    self.algorithim = algorithim
+    self.mode = mode
+    self.seed = seed
+  def run(self, request, params, events=None):
+    tr = Trace()
+    tr.add("Pit Organizer", "start", f"request={request}, algorithm={self.algorithim}, cost mode={self.mode}")
 
 
 
