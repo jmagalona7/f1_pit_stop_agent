@@ -37,6 +37,37 @@ class SafetyMonitor(Environment):
         self.events[wheel] = events[wheel]
 
     self.over_limit_reported = False 
+        
+#@author Mackenzie Mann
+#@task First Percept
+#@param None
+#@output {status, elapsed}
+def initial_percept(self):
+      return {"status" : "ready", "elapsed" : 0.0}
 
+#@author Mackenzie Mann
+#@task Best-case time of one wheel change : 0.4 x speed factor
+#@param member - crew id
+#@output seconds
+def wheel_time(self, member):
+      return round(BASE_WHEEL_TIME * self.params.speed_factors[member],3)
+
+
+#@author Mackenzie Mann
+#@task Carries out a plan step by step : draws each wheel's outcome, records it in memory, holds
+#      if the lane is not clear and stops with an event alert when should_replan says so
+#@param command - {plan, elapsed (start time), wheels_done}
+#@output percept {status : done or event, elapsed, wheel_done, log, reason, steps_done}
+def do(self, command):
+
+      #run the plan one step at a time, keping the real clock as we go 
+      plan = command["plan"]
+      t = command["elapsed"]
+      done = {} # wheel -> member, wheels finished so far
+
+      for wheel in command["wheels_done"]:
+            
+      
+    
 
     
