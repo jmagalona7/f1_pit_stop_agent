@@ -69,6 +69,26 @@ def do(self, command):
             done[wheel] = command["wheels_done"][wheel]
             
       log = []
+
+      for i in range(len(plan)):
+            step = plan[i]
+
+            if step.action == "change_wheel":
+                  #This is the uncertainity - how did the wheel change go?
+                  if step.wheel in self.events:
+                        outcome = self.events[step.wheel]
+                        del self.events[step.wheel]
+                        source = "scripted event"
+
+            else:
+                  probs = member_probs(self.memory.counts(step.member))
+                  outcome = sample_outcome(probs, self.rng)
+                  source = "random draw"
+
+            # real time = best-case time + any delay (0.6s slow, 2.5s stuck)
+            took = round(self.wheel_time(step.member + DELAY[outcome], 3)
+
+      
             
       
     
