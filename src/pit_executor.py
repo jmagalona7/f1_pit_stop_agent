@@ -80,13 +80,80 @@ def do(self, command):
                         del self.events[step.wheel]
                         source = "scripted event"
 
-            else:
-                  probs = member_probs(self.memory.counts(step.member))
-                  outcome = sample_outcome(probs, self.rng)
-                  source = "random draw"
+                  else:
+                        probs = member_probs(self.memory.counts(step.member))
+                        outcome = sample_outcome(probs, self.rng)
+                        source = "random draw"
 
-            # real time = best-case time + any delay (0.6s slow, 2.5s stuck)
-            took = round(self.wheel_time(step.member + DELAY[outcome], 3)
+                  # real time = best-case time + any delay (0.6s slow, 2.5s stuck)
+                  took = round(self.wheel_time(step.member) + DELAY[outcome], 3)
+                  took = round(t + took,3)
+                  done[step.wheel] = step.member 
+
+                  #remember how this member did, so next time we know who is reliable
+                  self.memory.record(step.member, outcome)
+                  log.append({"t_end": t, "action" : f"change_wheel {step.wheel}",
+                              "member" : step.member, "outcome" : outcome,
+                              "note" : f"{source}, took {took:.2f}s}")
+
+                  #look ahead - if everything else goes perfectly, when do we finish?
+                  # then ask if this result means a new plan
+                  rest = 0.0
+                  for later in plan[i + 1:]:
+                        rest +-= self.best_duration(later)
+
+                  projected = round(t + rest - APPROACH_TIME, 3)
+                  replan, why = should_replan(outcome, projected, self.params.max_time,
+                                        self.over_limit_reported)
+
+                  if replan:
+                        #the organizer reports a missed limit once, so we don't raise it again
+                        # on every later wheel.
+                        if self.params.max_time is not None and projected > self.params.max_time:
+                              self.over_limit_reported = True
+
+                        #stop here and tell the Pit Organizer what happend 
+                        return {"status" : "event" , "reason" : why, "elapsed" : t,
+                          "wheel_done" : done, "log" : log, "steps_done" : i + 1}
+                  continue 
+            if step.action == "hold":
+                  t = max(t, self.params.lane_free_at)
+                  log.append({"t_end" : t, "action" : "hold", "member" : None,
+                              "outcome" : "ok", "note", "waited for the pit lane to clear"})
+
+                  continue
+
+            if step.action == "lower_car_and_release" and t < self.params.lane_free_at:
+                  # last safety checl before letting the car go - is the lane clear?
+                  # if not , hold it -- never release it into traffic 
+                  t = self.params.lane_free_at
+                  log.append({"t_end" : t, "action" : "hold", "member" : None,
+                              "outcome" : "ok", "note", "SAFETY : lane not clear at relase, held (H4)"})
+
+            t = round(t + (step.end - step.start), 3)
+            log.append({"t_end" : t, "action" : step.action, "member" : None,
+                              "outcome" : "ok", "note", ""})
+
+      return {"status" : "done", "elapsed" : t, "wheels_done" : done, "log" : log, 
+              "reason" : "", "steps_done" : len(plan)}
+
+
+#@author Mackenzie Mann
+#@task Planned time of one step with no delays - project the finish time 
+#@param step - a Step
+#@output seconds
+def best_duration(self, step):
+      if step.action == "change_wheel":
+            if step.action == "change_wheel":
+                  return self.wheel_time(step.member)
+
+            if step.action == "hold":
+                  return 0.0
+            return step.end - step.start
+
+
+            
+            
 
       
             
