@@ -21,13 +21,22 @@ from monitor import SafetyMonitor
 
 MAX_REPLANS = 4
 
-#decision log - one row per call/decision
+'''decision log - one row per call/decision'''
 class Trace(Displayable):
+  # this will turn off the extram status messages when running
   max_display_level = 0
-  
+
+  #@author John Wagner 
+  #@task Creates an empty decision log
+  #@param none
+  #@output None
   def __init__(self):
     self.rows = []
-  
+
+  #@author John Wagner
+  #@task Adds one decision with it reason, prints it if display levels allows 
+  #@param module - who decided, decision - "D1: continue", reason-why
+  #@output None
   def add(self, module, decision, reason):
     self.rows.append({"n": len(self.rows) + 1, "module": module, "decision": decision, "reason": reason})
     self.display(1, f"[{len(self.rows)}] {module}: {decision} -- {reason}")
