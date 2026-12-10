@@ -66,6 +66,9 @@ def do(self, command):
       done = {} # wheel -> member, wheels finished so far
 
       for wheel in command["wheels_done"]:
+            done[wheel] = command["wheels_done"][wheel]
+            
+      log = []
             
       
     
