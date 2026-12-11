@@ -2,7 +2,25 @@
         - confirms the requested tires are in stock and that intermediates are used on a wet track
 '''
 
-from agents import Environment 
+# ----- copied from AIPython: agents.py (Poole & Mackworth, aipython.org) -----
+# Environment is the class every agent in our project is built on. AIPython's
+# version also inherits Displayable, but our agents never print, so we left that off.
+class Environment(object):
+
+    # @author AIPython (agents.py)
+    # @task The first percept, before anything has been done. Each agent writes its own.
+    # @param none
+    # @output percept
+    def initial_percept(self):
+        raise NotImplementedError("initial_percept")
+
+    # @author AIPython (agents.py)
+    # @task Does an action and returns what happened. Each agent writes its own.
+    # @param action - the action to do
+    # @output percept
+    def do(self, action):
+        raise NotImplementedError("Environment.do")
+# ----- end of copied AIPython code -----
 
 
 class TireSupplyAgent(Environment):
