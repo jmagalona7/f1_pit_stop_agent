@@ -5,7 +5,7 @@ from matplotlib.widgets import Button, RadioButtons
 
 from pit_state import copy_params
 from scenarios import SCENARIO_IDS, ALL_NORMAL, STUCK_FR, load_scenario
-from coordinator import PitOrganizer, compare_algorithms
+from pit_organzier import PitOrganizer, compare_algorithms
 from reporter import explain, trace_text, metrics_table
 
 # Short scenario names that fit next to a radio button.
