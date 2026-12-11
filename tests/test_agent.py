@@ -21,8 +21,7 @@ from pit_organizer import PitOrganizer
 
 # @author John Wagner
 # @task Checks two times are equal to 2 decimal places.
-# @param a - a time
-# @param b - a time
+# @param a - a time, b - a time
 # @output True or False
 def close(a, b):
     return abs(a - b) < 0.005
@@ -42,9 +41,7 @@ def members_in(plan):
 
 # @author John Wagner
 # @task Runs one scenario through the Pit Organizer.
-# @param sid - scenario id
-# @param algo - "astar" or "ucs"
-# @param mode - "E" or "B"
+# @param sid - scenario id, algo - "astar" or "ucs", mode - "E" or "B"
 # @output the result
 def run(sid, algo="astar", mode="E"):
     request, params, events, memory, name, expected = load_scenario(sid)
@@ -186,8 +183,7 @@ def good_plan():
 
 # @author Mackenzie Mann
 # @task Lists the IDs (H1..H7) of the rules a plan breaks.
-# @param plan - list of Steps
-# @param params - PitParams
+# @param plan - list of Steps, params - PitParams
 # @output list like ["H7"]
 def broken_rules(plan, params):
     result = validate_plan(plan, params)
@@ -435,3 +431,4 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
+
