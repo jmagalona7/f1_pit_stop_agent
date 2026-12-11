@@ -16,7 +16,7 @@ from uncertainty import (member_probs, expected_delay, choose, option_for_member
                          sample_outcome, should_replan, PRIOR)
 from uncertainty import Memory
 from scenarios import FACTORS, load_scenario, random_stops
-from coordinator import PitOrganizer
+from pit_organizer import PitOrganizer
 
 
 # @author John Wagner
