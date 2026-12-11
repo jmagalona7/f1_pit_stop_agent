@@ -17,8 +17,7 @@ from reporter import explain, trace_text, metrics_table
 
 # @author John Wagner 
 # @task runs one scenario and prints the UCS and A* table, the report, and the trace
-# @param sid - scenario id, algorithim - "astar" or "ucs", mode - "E" or "B", 
-#              show_trace - True to print the trace
+# @param sid - scenario id, algorithim - "astar" or "ucs", mode - "E" or "B", show_trace - True to print the trace
 # @output the Pit Organizer's result 
 def run_scenario(sid, algorithim = "astar", mode = "E", show_trace = True):
       request, params, events, memory, name, expected = load_scenario(sid)
@@ -26,7 +25,7 @@ def run_scenario(sid, algorithim = "astar", mode = "E", show_trace = True):
       print(f"Expected : {expected}")
       print(" ")
       print("UCS vs A* on this stop:")
-      print(metrics_table(compare_algorithims(params, memory)))
+      print(metrics_table(compare_algorithms(params, memory)))
       print(" ")
       organizer = PitOrganizer(memory, algorithim, mode)
       result = organizer.run(request, params, events)
@@ -37,17 +36,17 @@ def run_scenario(sid, algorithim = "astar", mode = "E", show_trace = True):
       return result
 
 
-if __name__ = "__main__":
-      run_scenario("s2")
-      run_scenario("s3")
-      run_scenario("s6")
+if __name__ == "__main__":
+      run_scenario("S1")
+      run_scenario("S3")
+      run_scenario("S6")
 
       #other cases 
-      #run_scenario("s2")
-      #run_scenario("s4")
-      #run_scenario("s5")
-      #run_scenario("s7")
-      #run_scenario("s8, "astar", "B") # best-case mode picks member 0
-      #run_scenario("s8", "astar", "E") # expected mode avoids member 0
-      #run_scenario("s9")
-      #run_scenario("s6", "ucs") # using ucs instead of A* in the stuck nut case
+      #run_scenario("S2")
+      #run_scenario("S4")
+      #run_scenario("S5")
+      #run_scenario("S7")
+      #run_scenario("S8", "astar", "B") # best-case mode picks member 0
+      #run_scenario("S8", "astar", "E") # expected mode avoids member 0
+      #run_scenario("S9")
+      #run_scenario("S6", "ucs") # using ucs instead of A* in the stuck nut case
