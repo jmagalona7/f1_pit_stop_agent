@@ -45,16 +45,26 @@ class PitStopProblem(Search_problem):
 
             self.wheel_cost = wheel_cost
             self.use_heuristic = use_heuristic
-      
+
+
+      #@author Jessamine Magalona 
+      #@task Returns the state the search starts from (search_problem method)
+      #@param none
+      #@output the start PitState
       def start_node(self):
             return self.start
 
-      # goal test : the car has been released. gurantee all wheels are done and the lane is clear
+      #@author Jessamine Magalona 
+      #@task Goal test from the design - the car has been released
+      #@param state - a PitState
+      #@output True if released 
       def is_goal(self, state):
+            # goal test - the car has been released
             return state.released
 
-      #Return one arc per action
-      # in the fixed order : approach_and_stop, clear_debris, raise_car, change_wheel (wheels and members),
+      # @author Jessamie Magalona 
+      # @task Lists every legal action from state s as an AIPython Arc, in the design's 
+
       # lower_car_and_release, hold
       def neighbors(self, s):
             arcs = []
