@@ -40,8 +40,7 @@ class Memory(object):
 
     # @author Mackenzie Mann
     # @task Saves one wheel result (the monitor calls this after every wheel).
-    # @param member - crew id
-    # @param result - "normal", "slow" or "stuck"
+    # @param member - crew id, result - "normal", "slow" or "stuck"
     # @output None
     def record(self, member, result):
         if member not in self.outcomes:
@@ -99,9 +98,7 @@ def expected_delay(probs):
 # @task Wheel time for each member, handed to the search.
 #       Mode "B" (best case) = 0.4 x speed factor.
 #       Mode "E" (expected)  = 0.4 x speed factor + their expected delay.
-# @param params - PitParams
-# @param memory - Memory
-# @param mode - "E" or "B"
+# @param params - PitParams, memory - Memory, mode - "E" or "B"
 # @output {member: seconds}
 def wheel_costs(params, memory, mode="E"):
     costs = {}
@@ -115,8 +112,7 @@ def wheel_costs(params, memory, mode="E"):
 
 # @author Mackenzie Mann
 # @task Adds up the expected delay of every wheel change in a plan.
-# @param plan - list of Steps
-# @param memory - Memory
+# @param plan - list of Steps, memory - Memory
 # @output seconds
 def expected_plan_delay(plan, memory):
     total = 0.0
@@ -147,9 +143,7 @@ def choose(options):
 
 # @author Mackenzie Mann
 # @task Builds one option for choose(): one wheel done by one member (used in test T8).
-# @param name - option name
-# @param speed_factor - the member's speed factor
-# @param probs - the member's chances
+# @param name - option name, speed_factor - the member's speed factor, probs - the member's chances
 # @output {"name", "best", "expected"}
 def option_for_member(name, speed_factor, probs):
     best = round(0.4 * speed_factor, 3)
@@ -161,8 +155,7 @@ def option_for_member(name, speed_factor, probs):
 # @task Picks normal, slow or stuck at random using the chances.
 #       Pick a random number from 0 to 1: below 0.88 is normal, the next 0.10 is
 #       slow, and the rest is stuck.
-# @param probs - {"normal": chance, "slow": chance, "stuck": chance}
-# @param rng - random.Random with a fixed seed (so runs repeat)
+# @param probs - {"normal": chance, "slow": chance, "stuck": chance}, rng - random.Random with a fixed seed (so runs repeat)
 # @output "normal", "slow" or "stuck"
 def sample_outcome(probs, rng):
     x = rng.random()
@@ -177,10 +170,7 @@ def sample_outcome(probs, rng):
 # @task Decides whether a new plan is needed: yes for a stuck nut, or if the
 #       stop is now going over the time limit (reported only once). A slow
 #       wheel on its own does not need a new plan.
-# @param result - the wheel's result
-# @param projected - how long the stop now looks like it will take (s)
-# @param max_time - the time limit (s), or None if there isn't one
-# @param already_over - True if going over the limit was already reported
+# @param result - the wheel's result, projected - how long the stop now looks like it will take (s), max_time - the time limit (s), or None if there isn't one, already_over - True if going over the limit was already reported
 # @output (True or False, reason)
 def should_replan(result, projected, max_time, already_over=False):
     if result == "stuck":
@@ -188,4 +178,6 @@ def should_replan(result, projected, max_time, already_over=False):
     if max_time is not None and projected > max_time and not already_over:
         return True, f"projected stationary time {projected:.2f}s is over the {max_time:.2f}s limit"
     return False, ""
+
+
 
