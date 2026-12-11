@@ -5,7 +5,7 @@
     - Scenario S2 run 100 times with random wheel results (uncertainity)
 '''
 
-from coordinator import PitOrganizer, compare_algorithms
+from pit_organizer import PitOrganizer, compare_algorithms
 from scenarios import SCENARIO_IDS, load_scenario, random_stops
 from uncertainty import Memory
 
@@ -17,8 +17,7 @@ RESULTS_FILE = "results/results.txt"
 # @author John Wagner
 # @task Runs UCS and A* on one stop 5 times and averages the runtime, since
 #       runtimes jump around a little. Cost and states explored never change.
-# @param params - PitParams for the stop
-# @param memory - Memory
+# @param params - PitParams for the stop, memory - Memory
 # @output [UCS row, A* row] from compare_algorithms
 def measure(params, memory):
     rows = compare_algorithms(params, memory)
@@ -111,3 +110,4 @@ if __name__ == "__main__":
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     print("\nSaved to results/results.txt")
+
