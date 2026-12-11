@@ -22,7 +22,7 @@ def first_index(plan,action):
 #       rule from the design H1 to H7 
 # @param plan - list of steps, params - PitParams
 # @output {valid : true/false, broke : list of broken rules}
-def validate_factor(plan, params):
+def validate_plan(plan, params):
       
       broken = []
 
@@ -38,7 +38,7 @@ def validate_factor(plan, params):
       for step in plan:
             if step.action == "change_wheel":
                   wheels[step.wheel] = step.member
-                  member.append(step.member)
+                  members.append(step.member)
 
 
       # Hard Constraint 1 - pit-lane speed at or below the limit 
@@ -72,7 +72,7 @@ def validate_factor(plan, params):
 
       # Hard Constraint 7 - debris cleared before raise_car 
       if params.debris_present:
-            if i_clear is None or i_raise or i_clear > i_raise:
+            if i_clear is None or i_raise is None or i_clear > i_raise:
                   broken.append("H7 debris cleared before raise_car")
 
       return {"valid" : len(broken) == 0, "broken" : broken}
@@ -81,7 +81,7 @@ def validate_factor(plan, params):
 # @author Mackenzie Mann
 # @task Checks run before any search (speed, tires, crew count),
 #       checking percepts before scheduling 
-# @param request - the pit request, params - PitParams 
+# @param request - the pit request, params - PitParams
 # @output list of the broken rules (empty = continue)
 def early_checks(request, params):
       
@@ -111,8 +111,7 @@ FAIRNESS_WEIGHT = 0.005 # seconds of penalty per the recent use
 
 # @author Mackenzie Mann
 # @task Scores a valid plan on time (s1), reliability (s2), fairness (s3)
-# @param plan - list of steps, expected_stationary - expected stationary time (seconds)
-#        probs_by_member - {member: outcome probabilities}, recent_uses - {member : stops worked recently}
+# @param plan - list of steps, expected_stationary - expected stationary time (seconds), probs_by_member - {member: outcome probabilities}, recent_uses - {member : stops worked recently}
 # @output {s1, s2, s3, total}
 def soft_score(plan, expected_stationary, probs_by_member, recent_uses):
       # s1 = expected stationary time - seconds 
