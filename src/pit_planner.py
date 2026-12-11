@@ -1,7 +1,29 @@
 ''' Deterministic Planning that checks preconditions, updates, and achieves a goal'''
 
-from stripsProblem import Strips 
-from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELASE_TIME)
+from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME)
+
+# Copied from AI Python
+# One STRIPS action: what must be true first (preconds), what it changes (effects)
+# and what it costs.
+class Strips(object):
+
+    # @author AIPython (stripsProblem.py)
+    # @task Stores one STRIPS action
+    # @param name - action name, preconds - {feature: value} that must hold first, effects - {feature: value} the action makes true, cost - cost of the action
+    # @output None
+    def __init__(self, name, preconds, effects, cost=1):
+        self.name = name
+        self.preconds = preconds
+        self.effects = effects
+        self.cost = cost
+
+    # @author AIPython (stripsProblem.py)
+    # @task Text form of the action, its name
+    # @param none
+    # @output string
+    def __repr__(self):
+        return self.name
+# ----- end of copied AIPython code -----
 
 ''' One step of a plan - an action with its start and end time'''
 class Step(object):
@@ -240,5 +262,7 @@ def simulate(plan, params, state=None):
 
     return {"ok": len(errors) == 0, "errors": errors, "final": feats,
             "total_time": round(t, 3), "stationary": round(t - APPROACH_TIME, 3)}
+
+
 
 
