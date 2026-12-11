@@ -3,8 +3,26 @@
               (speed factor + expected delay from memory)
 '''
 
-from agents import Environment
-from uncertainity import wheel_costs. member_probs, expected_delay 
+# Copied from AI Python
+# Environment is the class every agent in our project is built on. AIPython's
+# version also inherits Displayable, but our agents never print, so we left that off.
+class Environment(object):
+
+    # @author AIPython (agents.py)
+    # @task The first percept, before anything has been done. Each agent writes its own.
+    # @param none
+    # @output percept
+    def initial_percept(self):
+        raise NotImplementedError("initial_percept")
+
+    # @author AIPython (agents.py)
+    # @task Does an action and returns what happened. Each agent writes its own.
+    # @param action - the action to do
+    # @output percept
+    def do(self, action):
+        raise NotImplementedError("Environment.do")
+# ----- end of copied AIPython code -----
+from uncertainty import wheel_costs, member_probs, expected_delay 
 
 ''' Ranks the ready crew by wheel cost '''
 class CrewTaskAgent(Environment):
@@ -40,6 +58,9 @@ class CrewTaskAgent(Environment):
     return {"ready" : list(params.ready), "enough_crew" : len(params.ready) >= 4,
             "ranked_by_cost" : ranked, "wheel_cost" : ranked_costs,
             "expected_delay" : delays}
+    
+
+    
     
 
     
