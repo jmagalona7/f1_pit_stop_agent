@@ -10,7 +10,7 @@ import time
 from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME, initial_state,
                        copy_state, members_used, wheels_left)
 
-# ----- copied from AIPython (Poole & Mackworth, aipython.org) -----
+# Copied from AI Python
 # Search_problem, Arc and Path come from searchProblem.py.
 # FrontierPQ and SearcherMPP come from searchGeneric.py and searchMPP.py.
 # AIPython spreads the searcher over three classes (Searcher -> AStarSearcher ->
