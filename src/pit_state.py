@@ -26,13 +26,7 @@ class PitState(object):
 
     # @author Jessamine Magalona
     # @task Creates one search node: one moment of the pit stop (design: State-Space Model).
-    # @param car_stopped - True once the car is stopped in the box
-    # @param car_up - True while the car is on the jacks
-    # @param wheels_done - (FL, FR, RL, RR): None or the id of the member who changed that wheel
-    # @param debris_clear - True once debris is removed
-    # @param released - True once the car is released
-    # @param lane_clear - True once elapsed >= lane_free_at
-    # @param elapsed - seconds since pit-lane entry
+    # @param car_stopped - True once the car is stopped in the box, car_up - True while the car is on the jacks, wheels_done - (FL, FR, RL, RR): None or the id of the member who changed that wheel, debris_clear - True once debris is removed, released - True once the car is released, lane_clear - True once elapsed >= lane_free_at, elapsed - seconds since pit-lane entry
     # @output None
     def __init__(self, car_stopped=False, car_up=False, wheels_done=(None, None, None, None),
                  debris_clear=True, released=False, lane_clear=True, elapsed=0.0):
@@ -96,16 +90,7 @@ class PitParams(object):
 
     # @author Jessamine Magalona
     # @task Stores the static inputs of one stop (not part of the search state).
-    # @param speed_factors - {member: factor 0.8..1.4}, lower = faster
-    # @param ready - ids of the ready crew members
-    # @param debris_present - True if there is debris in the box
-    # @param lane_free_at - time (s) the pit lane clears
-    # @param rain - True if the track is wet
-    # @param tires - {compound: sets in stock}
-    # @param speed - km/h at the speed line
-    # @param speed_limit - pit-lane limit in km/h
-    # @param brake_temps - deg C for each wheel
-    # @param max_time - requested stationary-time limit (s), or None
+    # @param speed_factors - {member: factor 0.8..1.4}, lower = faster, ready - ids of the ready crew members, debris_present - True if there is debris in the box, lane_free_at - time (s) the pit lane clears, rain - True if the track is wet, tires - {compound: sets in stock}, speed - km/h at the speed line, speed_limit - pit-lane limit in km/h, brake_temps - deg C for each wheel, max_time - requested stationary-time limit (s), or None
     # @output None
     def __init__(self, speed_factors, ready=(0, 1, 2, 3, 4, 5), debris_present=False,
                  lane_free_at=0.0, rain=False, tires=None, speed=78.0, speed_limit=80.0,
@@ -166,8 +151,7 @@ def wheels_left(state):
 
 # @author Jessamine Magalona
 # @task Draws random crew speed factors (0.8 to 1.4) with a FIXED seed so runs repeat.
-# @param seed - random seed
-# @param n - number of crew members
+# @param seed - random seed, n - number of crew members
 # @output {member: speed factor}
 def make_crew(seed=42, n=6):
     # Same seed -> same "random" crew every time, so results can be repeated.
