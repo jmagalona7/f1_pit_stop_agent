@@ -63,9 +63,9 @@ class PitStopProblem(Search_problem):
             return state.released
 
       # @author Jessamie Magalona 
-      # @task Lists every legal action from state s as an AIPython Arc, in the design's 
-
-      # lower_car_and_release, hold
+      
+      # @task Lists every legal action from state s as an AIPython Arc,
+      #@output True if released 
       def neighbors(self, s):
             arcs = []
             used = members_used(s)
