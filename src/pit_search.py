@@ -1,7 +1,6 @@
 ''' Implementation of our Search Algorithms:
-
-      - Search A : Uniform-Cost Search (UCS) 
-      - Search B: A* 
+      - Search A : Uniform-Cost Search (UCS) = the same searcher with heuristic h = 0
+      - Search B: A* with our heuristic h(s) = r x (cheapest unused wheel cost) + 0.3
 '''
 
 import math 
@@ -18,18 +17,19 @@ from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAIS
 # The pit organizer will have its own decision trace, so we are going to switch it to -1 so nothing prints
 Displayable.max_display_level = -1 
 
-#Soft constraint 2 is prefering the fastest crew member. When the car must hold for 
+# Soft constraint 2 is prefering the fastest crew member. When the car must hold for 
 # traffic, a slow and fast crew finish at the same time, so they both cost the came.
 # an extra search cost on wheel changes makes the search pick the faster crew. It is to fmall to change the report time
 TIE_BREAK = 0.000001
 
-#search problem for one pit stop
+'''search problem for one pit stop'''
 class PitStopProblem(Search_problem):
 
-      # params - PitParams for the stop
-      # start - PitState to search from (None = car entering the pit lane) 
-      # wheel_cost -- {member: seconds} per wheel change
-      # use_heuristic -- True = A* , False = UCS (h=0)
+      # @author Jessamine Magalona
+      # @task sets up the pit stop as an AIPython search problem
+      # @params params - PitParams for the stop, start - PitState to wheel_cost -- {member: seconds} per wheel change
+      #         use_heuristic -- True = A* , False = UCS (h=0)
+      # @output None
       def __init__(self, params, start=None, wheel_cost=None, use_heuristic=True):
             self.params = params
 
