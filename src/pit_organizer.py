@@ -41,7 +41,10 @@ class Trace(Displayable):
     self.rows.append({"n": len(self.rows) + 1, "module": module, "decision": decision, "reason": reason})
     self.display(1, f"[{len(self.rows)}] {module}: {decision} -- {reason}")
 
-# members who change a wheel in this plan 
+#@author John Wagner 
+#@task Lists the members who change a wheel in a plan
+#@param plan - list of steps 
+#@output text like "0,1,2,3"
 def crew_of(plan):
   members = []
   for step in plan:
@@ -49,7 +52,10 @@ def crew_of(plan):
       members.append(str(step.member))
   return ",".join(members)
 
-#short fix to show with a rejection
+#@author John Wagner 
+#@task Picks a short fix to show with a rejection
+#@param reason - the rejection reason
+#@output text
 def suggest_fix(reason):
   if "crew" in reason:
     return "Wait for a fourth crew member to be ready."
@@ -59,15 +65,22 @@ def suggest_fix(reason):
     return "Choose tires with a full set in stock."
   if "speed" in reason:
     return "Driver must slow to the pit-lane limit before the speed line."
-return "Check the inputs and try again."
+  return "Check the inputs and try again."
 
-# the result returned when the request cannot be carried out 
+#@author John Wagner
+#@task Builds the result returned when a request is rejected.
+#@param trace - the Trace, reason - why, min_stationary - best possible time (s) or None
+#       fix - suggested fix or None, status- "rejected" or "error"
+#@output {status, reason, min_stationary, fix, trace}
 def reject(trace, reason, min_stationary=None, fix=None, status="rejected"):
   if fix is None:
     fix = suggest_fix(reason)
-return {"status": status, "reason": reason, "min_stationary": min_stationary, "fix": fix, "trace": trace.rows}
+  return {"status": status, "reason": reason, "min_stationary": min_stationary, "fix": fix, "trace": trace.rows}
 
-# the backup plan for the costliest outcome - a stuck nut 
+#@author John Wagner
+#@task Writes the backup plan for a stuck nut, naming the spare crew.
+#@param plan - list of Steps, ranked - crew ranked by cost
+#@ouput text
 def backup_text(plan, ranked):
   used = []
   for step in plan:
@@ -80,15 +93,28 @@ def backup_text(plan, ranked):
   return (f"If a wheel nut sticks (+{DELAY['stuck']}s), the monitor alerts the Pit Organizer, which replans the remaining wheels from that moment using the "
           f"fastest unused members (spares: {spares}).")
 
-# Top Layer 
+''' top layer - delegates to every other module and decides'''
 class PitOrganizer(Displayable):
-  #algorithim is astar or ucs and mode is expected cost or best case
+  
+  #@author John Wagner
+  #@task Creates the Pit Organizer (top layer)
+  #@param memory - Memory, algorithim - "astar" or "UCS", 
+  #       mode - "E" (expected cost) or "B" (best case), seed- random seed
+  #@output None
   def __init__(self, memory, algorithim ="astar", mode="E", seed=42):
     self.memory = memory
     self.algorithim = algorithim
     self.mode = mode
     self.seed = seed
+
+  #@author John Wagner
+  #@task Runs the 10-stop Coordinator Policy : validate input, early checks (D1),
+  #      middle agents, search (D2), validate plans (D3), choose under uncertainity (D4),
+  #      execute through the monitor, repla on events (D5), the update memory. Every decision goes in the trace.
+  #@param request - the pit request, params - PitParams, events - scripted wheel outcomes or None
+  #@output result dictionary : status, plan, times, warning, soft score, backup, execution log, and trace
   def run(self, request, params, events=None):
+    #every decision below gets written into this trace, so we can explain exactly why the agent did what it did 
     tr = Trace()
     tr.add("Pit Organizer", "start", f"request={request}, algorithm={self.algorithim}, cost mode={self.mode}")
     
@@ -98,6 +124,7 @@ class PitOrganizer(Displayable):
             return reject(tr, "Missing required field: tire_compound")
 
         # Steps 2 and 3 : Decision 1 - Early Constraint Checks 
+        #before doing any real work, make sure the stop is allowed
         broken = early_checks(request, params)
         if len(broken) > 0:
             tr.add("Constraint Checker", "D1: REJECT", "; ".join(broken))
@@ -106,6 +133,9 @@ class PitOrganizer(Displayable):
                "speed limit, tire stock, wet-track rule and crew count all pass")
 
         # Step 4 : delegate to the middle layer 
+        # each middle agent is an aipythoon environment - sendinga command to do()
+        # we get a percept back and asks each middle layer agent to check its own 
+        # area and report back, always in the same order.
         command = {"request": request, "params": params, "memory": self.memory,
                    "mode": self.mode}
         tires = TireSupplyAgent().do(command)
@@ -122,6 +152,8 @@ class PitOrganizer(Displayable):
             return reject(tr, "Car approach unsafe: brake temperature out of range")
 
         # Step 5 : search in both cost modes 
+        # search twice : once with best-case wheel times (B) and once with epected
+        # times that include the chance of a slow or stuck wheel (E).
         found = {}
         for mode in ["B", "E"]:
             res = run_search(params, self.algorithim, None, wheel_costs(params, self.memory, mode))
@@ -138,6 +170,8 @@ class PitOrganizer(Displayable):
 
         # Step 6 - can the time limit be met at all 
         # Smallest stationary time any plan can reach (best case, no delays).
+        # The best-case plan is the fastest stop possible. If even that is too slow
+        # for the requested limit, there's no point going on -- say so right away.
         min_stationary = round(found["B"]["cost"] - APPROACH_TIME, 3)
         if params.max_time is not None and min_stationary > params.max_time:
             tr.add("Pit Organizer", "D2: REJECT",
@@ -145,6 +179,161 @@ class PitOrganizer(Displayable):
                    f"requested {params.max_time}s")
             return reject(tr, f"The {params.max_time}s limit cannot be met",
                           min_stationary, f"Raise the limit to at least {min_stationary}s")
+
+        # Step 7 - validate both candidate plans
+        # double check both plans with the rule checker and the step by step simulator
+        # a plan that fails either one is never used. 
+        candidates = {}
+        for mode in ["B", "E"]:
+          # retime shows the real/best-case schedule, not expected-cost padding
+          plan = retime(path_to_plan(found[mode]["path"]), params)
+          check = validate_plan(plan, params)
+          sim = simulate(plan, params)
+          if check["valid"] and sim["ok"]:
+            tr.add("Constraint Checker", "D3: valid", f"mode {mode} plan: all hard constraints hold, simulator reached the goal")
+            best = sim["stationary"]
+            expected = round(best + expected_plan_delay(plan, self.memory), 3) candidates[mode] = {"plan": plan, "best": best, "expected": expected}
+          else:
+            tr.add("Constraint Checker", "D3: INVALID", f"mode {mode} plan: {check['broken'] + sim['errors']}")
+        if len(candidates) == 0:
+          return reject(tr, "Internal error: every candidate plan was invalid", None, None, "error")
+
+
+        # Stap 8 - uncertainity-aware choice
+        # Mode E listed first, so on a tie both rules name the expected-cost plan.
+        options = []
+        for mode in ["E", "B"]:
+          if mode in candidates:
+            c = candidates[mode]
+            options.append({"name": f"mode {mode} plan (crew {crew_of(c['plan'])})", "best": c["best"], "expected": c["expected"], "mode": mode})
+        # Pick the plan with the lowest expected time - on average it finishes
+        # fastest, even if it isn't the quickest when everything goes perfectly
+        decision = choose(options)
+        if self.mode == "B" and "B" in candidates:
+          # user asked for the best-case rule
+          chosen_mode = "B" 
+        else:
+          # risk-neutral - lowest expected
+          chosen_mode = decision["expected_pick_mode"]
+      
+      # a plan that cannot meet the time limit even with no delays is not acceptable
+      # when another plan can: switch to the best-case plan it always fits (Step 6).
+      if (params.max_time is not None and candidates[chosen_mode]["best"] > params.max_time 
+          and "B" in candidates and candidates["B"]["best"] <= params.max_time):
+            tr.add("Uncertainty Handler", "D4: switch", f"mode {chosen_mode} plan cannot meet the {params.max_time}s limit even with no delays; using the mode B plan, which can")
+            chosen_mode = "B"
+      chosen = candidates[chosen_mode]
+      plan = chosen["plan"]
+      option_text = []
+      for o in options:
+        option_text.append(f"{o['name']}: best {o['best']}s, expected {o['expected']}s")
+      
+      tr.add("Uncertainty Handler", "D4: choose plan", "; ".join(option_text) + f" -> best-case rule picks '{decision['best_case_pick']}', expected-cost "
+             f"rule picks '{decision['expected_pick']}'. Using mode {chosen_mode}.")
+      warnings = []
+      if params.max_time is not None and chosen["expected"] > params.max_time: 
+        warnings.append(f"Expected stationary time {chosen['expected']}s is above the "
+                        f"{params.max_time}s limit (best case {chosen['best']}s).")
+        tr.add("Uncertainty Handler", "D4: WARN", warnings[-1])
+      probs = {}
+      for m in params.speed_factors:
+        probs[m] = member_probs(self.memory.counts(m))
+      score = soft_score(plan, chosen["expected"], probs, self.memory.recent_uses())
+      tr.add("Constraint Checker", "soft score", str(score))
+      backup = backup_text(plan, crew["ranked_by_cost"])
+
+
+      # Step 9 - execute through the safety monitor
+      # Hand the plan to the monitor to actually do the stop.
+      monitor = SafetyMonitor(params, self.memory, self.seed, events)
+      running = plan # the plan the monitor is currently executing
+      executed = [] # steps already carried out (across replans)
+      current = plan # executed + still-to-do = the full stop
+      percept = monitor.do({"plan": running, "elapsed": 0.0, "wheels_done": {}})
+      exec_log = percept["log"]
+      replans = 0
+      
+      # If the monitor comes back with a problem (like a stuck nut), make a new
+      # plan from where the car is right now and carry on. Loop until it's done.
+      while percept["status"] == "event" and replans < MAX_REPLANS:
+        replans += 1
+        tr.add("Safety Monitor", "EVENT ALERT", f"{percept['reason']} at t={percept['elapsed']}s")
+        executed = executed + running[:percept["steps_done"]]
+        # The state of the car right now: up on the jacks, some wheels done.
+        wheels = []
+        for w in WHEELS:
+          wheels.append(percept["wheels_done"].get(w))
+        now = PitState(True, True, tuple(wheels), True, False, percept["elapsed"] >= params.lane_free_at, percept["elapsed"])
+      
+      # Memory just learned something, so update the wheel times, then
+      # search again starting from the car's current situation.
+      res = run_search(params, self.algorithim, now, wheel_costs(params, self.memory, self.mode))
+      if not res["found"]:
+        tr.add("Planner", "D5: REPLAN FAILED", "no path from the current state")
+        break
+      tail = retime(path_to_plan(res["path"]), params, now)
+      sim = simulate(tail, params, now)
+      current = executed + tail
+      running = tail
+      check = validate_plan(current, params)
+      
+      new_work = []
+      for step in tail:
+        if step.action == "change_wheel":
+          new_work.append(f"{step.wheel} by member {step.member}")
+      limit_text = ""
+      if params.max_time is not None:
+        if sim["stationary"] <= params.max_time:
+          limit_text = " -- limit met"
+        else:
+          limit_text = f" -- the {params.max_time}s limit can no longer be met"
+          warnings.append(f"After the event the stop takes {sim['stationary']}s stationary, over the {params.max_time}s limit.")
+      tr.add("Planner", "D5: replan", f"from t={now.elapsed}s with wheels {now.wheels_done}: "
+              f"{', '.join(new_work)}; projected total {sim['total_time']}s, "
+              f"stationary {sim['stationary']}s{limit_text}")
+      if check["valid"] and sim["ok"]:
+        tr.add("Constraint Checker", "D5: valid", "re-validated the new plan from the current state")
+      else:
+        tr.add("Constraint Checker", "D5: INVALID", "re-validated the new plan from the current state")
+        return reject(tr, "Internal error: replanned plan invalid", None, None, "error")
+      percept = monitor.do({"plan": tail, "elapsed": now.elapsed, "wheels_done": percept["wheels_done"]})
+      exec_log = exec_log + percept["log"]
+
+# Step 10 - finish and update memory 
+# The stop is finished: remember who worked it.
+used = []
+for step in current:
+  if step.action == "change_wheel":
+    used.append(step.member)
+self.memory.end_stop(used)
+final_total = percept["elapsed"]
+final_stationary = round(final_total - APPROACH_TIME, 3)
+tr.add("Pit Organizer", "DONE",
+        f"car released at {final_total}s (stationary {final_stationary}s), "
+        f"{replans} replan(s)")
+return { "status": "completed", "plan": plan, "final_plan": current,
+         "plan_text": plan_to_text(plan), "chosen_mode": chosen_mode,
+        "min_stationary": min_stationary, "best_stationary": chosen["best"],
+        "expected_stationary": chosen["expected"], "final_total": final_total,
+        "final_stationary": final_stationary, "replans": replans,
+        "warnings": warnings, "soft_score": score,
+        "backup": backup, "exec_log": exec_log, "trace": tr.rows}
+
+
+# @author John Wagner
+# @task Runs UCS and A* on the same stop and checks each plan is valid.
+# @param params - PitParams, memory - Memory, mode - "B" or "E"
+# @output list of {algo, found, cost, expanded, runtime_ms, valid}
+def compare_algorithms(params, memory, mode="B"):
+  rows = []
+  for algorithim in ["ucs", "astar"]:
+    res = run_search(params, algorithim, None, wheel_costs(params, memory, mode))
+    valid = False
+    if res["found"]:
+      plan = retime(path_to_plan(res["path"]), params)
+      valid = validate_plan(plan, params)["valid"] and simulate(plan, params)["ok"]
+      rows.append({"algo": algo, "found": res["found"], "cost": res["cost"], "expanded": res["expanded"], "runtime_ms": res["runtime_ms"], "valid": valid})
+  return rows
 
 
 
