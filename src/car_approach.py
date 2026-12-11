@@ -2,7 +2,24 @@
       - Car Approach & Stopping Agent: checks the car is able to stop safely 
 '''
 
-from agents import Environment 
+# Copied from AI Python
+# Environment is the class every agent in our project is built on. AIPython's
+# version also inherits Displayable, but our agents never print, so we left that off.
+class Environment(object):
+
+    # @author AIPython (agents.py)
+    # @task The first percept, before anything has been done. Each agent writes its own.
+    # @param none
+    # @output percept
+    def initial_percept(self):
+        raise NotImplementedError("initial_percept")
+
+    # @author AIPython (agents.py)
+    # @task Does an action and returns what happened. Each agent writes its own.
+    # @param action - the action to do
+    # @output percept
+    def do(self, action):
+        raise NotImplementedError("Environment.do")
 
 ''' Checks the car can stop safely based on the pit-lane speed and the brake temperature'''
 class CarApproachAgent(Environment):
@@ -19,7 +36,7 @@ class CarApproachAgent(Environment):
             params = action["params"]
 
             #checks that every wheel's brake temperature is in the safe window 
-            brake_ok = True
+            brakes_ok = True
             for temp in params.brake_temps:
                   if temp < self.BRAKE_LOW or temp > self.BRAKE_HIGH:
                         brakes_ok = False
