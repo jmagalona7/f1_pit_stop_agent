@@ -1,3 +1,194 @@
 ''' User Interface Window '''
 
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Button, RadioButtons
+
+from pit_state import copy_params
+from scenarios import SCENARIO_IDS, ALL_NORMAL, STUCK_FR, load_scenario
+from coordinator import PitOrganizer, compare_algorithms
+from reporter import explain, trace_text, metrics_table
+
+# Short scenario names that fit next to a radio button.
+SHORT_NAMES = {"S1": "S1 baseline", "S2": "S2 debris", "S3": "S3 1.5s limit",
+               "S4": "S4 rain", "S5": "S5 lane traffic", "S6": "S6 stuck nut",
+               "S7": "S7 three crew", "S8": "S8 memory", "S9": "S9 no inters"}
+
+# What each "Injected event" choice means for the four wheels.
+EVENTS = {
+    "none (random)": {},
+    "stuck nut FR": STUCK_FR,
+    "slow wheel RL": {"FL": "normal", "FR": "normal", "RL": "slow", "RR": "normal"},
+    "all normal": ALL_NORMAL,
+}
+
+SCENARIO_CHOICES = []
+for sid in SCENARIO_IDS:
+    SCENARIO_CHOICES.append(SHORT_NAMES[sid])
+
+# Each group of radio buttons: label -> (choices, [left, bottom, width, height] in the figure)
+FIELDS = {
+    "Scenario":       (SCENARIO_CHOICES, [0.01, 0.60, 0.14, 0.34]),
+    "Tire compound":  (["medium", "intermediate"], [0.01, 0.48, 0.14, 0.08]),
+    "Weather":        (["dry", "rain"], [0.01, 0.36, 0.14, 0.08]),
+    "Debris in box":  (["none", "right-front"], [0.01, 0.24, 0.14, 0.08]),
+    "Lane clear at (s)": (["0.0", "3.5", "5.0"], [0.16, 0.81, 0.14, 0.13]),
+    "Max stationary (s)": (["none", "1.5", "3.0", "5.0"], [0.16, 0.62, 0.14, 0.15]),
+    "Ready crew":     (["6", "4", "3"], [0.16, 0.45, 0.14, 0.13]),
+    "Algorithm":      (["astar", "ucs"], [0.16, 0.33, 0.14, 0.08]),
+    "Cost mode":      (["E", "B"], [0.16, 0.21, 0.14, 0.08]),
+    "Injected event": (["none (random)", "stuck nut FR", "slow wheel RL", "all normal"],
+                       [0.01, 0.06, 0.14, 0.14]),
+}
+
+
+class PitStopGUI(object):
+    """The window. Every button calls the same PitOrganizer as main.py."""
+
+    # @author John Wagner
+    # @task Builds the window like AIPython's GUIs: matplotlib RadioButtons for each
+    #       choice and Buttons for Run and Compare.
+    # @param none
+    # @output None
+    def __init__(self):
+        self.fig = plt.figure(figsize=(14, 9))
+        self.fig.canvas.manager.set_window_title("F1 Pit Stop Agent")
+        # Make one box of round buttons for each choice, placed where FIELDS says.
+        self.radios = {}
+        for label in FIELDS:
+            choices = FIELDS[label][0]
+            position = FIELDS[label][1]
+            ax = self.fig.add_axes(position)
+            ax.set_title(label, fontsize=9, loc="left")
+            self.radios[label] = RadioButtons(ax, choices, active=0)
+        self.radios["Scenario"].on_clicked(self.on_scenario_chosen)
+
+        # The two buttons. on_clicked says which method runs when it's clicked.
+        self.run_button = Button(self.fig.add_axes([0.16, 0.06, 0.14, 0.05]), "Run pit stop")
+        self.run_button.on_clicked(self.run)
+        self.compare_button = Button(self.fig.add_axes([0.16, 0.13, 0.14, 0.05]),
+                                     "Compare UCS vs A*")
+        self.compare_button.on_clicked(self.compare)
+
+        self.out = self.fig.add_axes([0.32, 0.02, 0.67, 0.96])  # the output area
+        self.fill_from_scenario()
+        self.show("Choose a scenario and options, then click 'Run pit stop'.")
+
+    # ---- radio-button helpers ----------------------------------------------------
+    # @author John Wagner
+    # @task Reads the selected choice in one group.
+    # @param label - group name
+    # @output selected text
+    def get(self, label):
+        return self.radios[label].value_selected
+
+    # @author John Wagner
+    # @task Selects a choice in one group.
+    # @param label - group name
+    # @param value - choice to select
+    # @output None
+    def set(self, label, value):
+        choices = FIELDS[label][0]
+        if value in choices:
+            self.radios[label].set_active(choices.index(value))
+
+    # @author John Wagner
+    # @task Gets the selected scenario's id.
+    # @param none
+    # @output e.g. "S6"
+    def scenario_id(self):
+        return self.get("Scenario").split(" ")[0]          # "S6 stuck nut" -> "S6"
+
+    # @author John Wagner
+    # @task Runs when a scenario is clicked.
+    # @param label - clicked choice
+    # @output None
+    def on_scenario_chosen(self, label):
+        self.fill_from_scenario()
+
+    # @author John Wagner
+    # @task Sets every choice to the selected scenario's own values.
+    # @param none
+    # @output None
+    def fill_from_scenario(self):
+        request, params, events, memory, name, expected = load_scenario(self.scenario_id())
+        self.set("Tire compound", request["tire_compound"])
+        if params.rain:
+            self.set("Weather", "rain")
+        else:
+            self.set("Weather", "dry")
+        if params.debris_present:
+            self.set("Debris in box", "right-front")
+        else:
+            self.set("Debris in box", "none")
+        self.set("Lane clear at (s)", str(params.lane_free_at))
+        if params.max_time is None:
+            self.set("Max stationary (s)", "none")
+        else:
+            self.set("Max stationary (s)", str(params.max_time))
+        self.set("Ready crew", str(len(params.ready)))
+        for choice in EVENTS:
+            if EVENTS[choice] == events:
+                self.set("Injected event", choice)
+
+    # @author John Wagner
+    # @task Loads the scenario, then applies the selected choices on top.
+    # @param none
+    # @output (request, params, events, memory)
+    def build_inputs(self):
+        request, params, events, memory, name, expected = load_scenario(self.scenario_id())
+        # Start from the scenario, then overwrite each input with what's clicked.
+        request["tire_compound"] = self.get("Tire compound")
+        params = copy_params(params)
+        params.rain = (self.get("Weather") == "rain")
+        params.debris_present = (self.get("Debris in box") != "none")
+        params.lane_free_at = float(self.get("Lane clear at (s)"))
+        if self.get("Max stationary (s)") == "none":
+            params.max_time = None
+        else:
+            params.max_time = float(self.get("Max stationary (s)"))
+        # "4 ready" means crew members 0-3 are ready, and so on.
+        n_ready = int(self.get("Ready crew"))
+        params.ready = (0, 1, 2, 3, 4, 5)[:n_ready]
+        events = EVENTS[self.get("Injected event")]
+        return request, params, events, memory
+
+    # ---- buttons -------------------------------------------------------------------
+    # @author John Wagner
+    # @task Run button: runs the Pit Organizer and shows the report; prints the trace.
+    # @param event - matplotlib click event
+    # @output None
+    def run(self, event):
+        request, params, events, memory = self.build_inputs()
+        organizer = PitOrganizer(memory, self.get("Algorithm"), self.get("Cost mode"))
+        result = organizer.run(request, params, events)
+        self.show(explain(result) + "\n\n(Decision trace printed in the terminal.)")
+        print(trace_text(result))
+        print()
+
+    # @author John Wagner
+    # @task Compare button: shows the UCS vs A* table.
+    # @param event - matplotlib click event
+    # @output None
+    def compare(self, event):
+        request, params, events, memory = self.build_inputs()
+        rows = compare_algorithms(params, memory, self.get("Cost mode"))
+        self.show("UCS vs A* on the same stop\n\n" + metrics_table(rows))
+
+    # @author John Wagner
+    # @task Writes text into the output area.
+    # @param text - text to show
+    # @output None
+    def show(self, text):
+        self.out.clear()
+        self.out.axis("off")
+        self.out.text(0, 1, text, va="top", ha="left", family="monospace", fontsize=8.5,
+                      wrap=True)
+        self.fig.canvas.draw_idle()
+
+
+if __name__ == "__main__":
+    PitStopGUI()
+    plt.show()
+
+
+
