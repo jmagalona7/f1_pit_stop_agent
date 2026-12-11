@@ -38,15 +38,14 @@ class Step(object):
 # 1. Path -> plan
 
 # @author Jessamine Magalona
-# @task Walks an AIPython Path backward, then reverses it
-#       into an ordered, time-stamped list of Steps with crew assignments.
+# @task Walks an AIPython Path backward, then reverses it into an ordered, time-stamped list of Steps with crew assignments.
 # @param path - Path returned by the searcher (or None)
 # @output list of Steps
 def path_to_plan(path):
     if path is None:
         return []
-    # AIPython stores a path backwards (each path points to the shorter one before
-    # it), so we walk back to the start collecting the actions, then flip the list.
+    # AIPython stores a path backwards - each path points to the shorter one before it
+    # so we walk back to the start collecting the actions, then flip the list.
     arcs = []
     p = path
     while p.arc is not None:
@@ -59,8 +58,7 @@ def path_to_plan(path):
         wheel = None
         member = None
         name = arc.action
-        # Wheel actions are named like "change_wheel(FR,m1)" -- pull out the
-        # wheel ("FR") and the member number (1) so the plan is easy to read.
+        # Wheel actions are named like "change_wheel(FR,m1)" 
         if name.startswith("change_wheel("):
             wheel, m = name[len("change_wheel("):-1].split(",")
             member = int(m[1:])
@@ -70,24 +68,23 @@ def path_to_plan(path):
 
 
 # @author Jessamine Magalona
-# @task Recomputes step times with best-case durations (removes expected-cost padding)
+# @task Recalculates step times with best-case durations (removes the expected-cost padding)
 #       and puts a hold only where the lane is still blocked at release (H4).
-# @param plan - list of Steps
-# @param params - PitParams
-# @param state - PitState to start from (None = pit-lane entry)
-# @output re-timed list of Steps
+# @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
+# @ouput re-timed list of Steps
 def retime(plan, params, state=None):
     t = 0.0
     if state is not None:
         t = state.elapsed
-    # Rebuild the timeline using real (best-case) times. Plans found in expected
-    # mode have extra "just in case" time baked in, which we don't want to show.
+        
+    # rebuilding the timeline using real/best-case times
     fixed = {"approach_and_stop": APPROACH_TIME, "clear_debris": DEBRIS_TIME,
              "raise_car": RAISE_TIME, "lower_car_and_release": RELEASE_TIME}
     out = []
     for s in plan:
         if s.action == "hold":
-            continue                                   # re-inserted below if needed
+            continue                              
+            
         # If the car is ready before the lane is clear, wait until it clears (H4).
         if s.action == "lower_car_and_release" and t < params.lane_free_at:
             out.append(Step("hold", None, None, t, params.lane_free_at))
@@ -117,10 +114,10 @@ def plan_to_text(plan):
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------------------------
 # 2. STRIPS rules (features: car_stopped, car_up, debris_clear, released,
 #    FL/FR/RL/RR = None or the member id, used_0..used_5 = has member m worked?)
-# ------------------------------------------------------------------------------
+
+
 # @author Jessamine Magalona
 # @task Writes every action as an AIPython STRIPS rule (preconditions, effects, cost).
 # @param params - PitParams (ready crew and speed factors)
@@ -181,9 +178,8 @@ def start_features(params, state=None):
     return f
 
 
-# ------------------------------------------------------------------------------
 # 3. Independent simulator
-# ------------------------------------------------------------------------------
+
 # @author Jessamine Magalona
 # @task Independent check (rubric step 6): replays the plan step by step, checks
 #       every STRIPS precondition, applies the effects, and tests the goal.
