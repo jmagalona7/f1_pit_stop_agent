@@ -93,8 +93,7 @@ def random_stop(rng):
 
 # @author John Wagner
 # @task Makes n random stops with one seeded generator, so they repeat every run.
-# @param n - number of stops
-# @param seed - random seed
+# @param n - number of stops, seed - random seed
 # @output list of (request, params)
 def random_stops(n=50, seed=42):
     rng = random.Random(seed)
@@ -102,4 +101,6 @@ def random_stops(n=50, seed=42):
     for i in range(n):
         stops.append(random_stop(rng))
     return stops
+
+
 
