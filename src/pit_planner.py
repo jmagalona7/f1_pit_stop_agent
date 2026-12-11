@@ -153,8 +153,7 @@ def build_rules(params):
 
 # @author Jessamine Magalona
 # @task Builds the feature dictionary the simulator starts from.
-# @param params - PitParams
-# @param state - PitState to start from (None = pit-lane entry)
+# @param params - PitParams, state - PitState to start from (None = pit-lane entry)
 # @output {feature: value}
 def start_features(params, state=None):
     # The simulator keeps its own simple dictionary of facts, separate from the
@@ -183,9 +182,7 @@ def start_features(params, state=None):
 # @author Jessamine Magalona
 # @task Independent check (rubric step 6): replays the plan step by step, checks
 #       every STRIPS precondition, applies the effects, and tests the goal.
-# @param plan - list of Steps
-# @param params - PitParams
-# @param state - PitState to start from (None = pit-lane entry)
+# @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
 # @output {ok, errors, final, total_time, stationary}
 def simulate(plan, params, state=None):
     # Replay the plan one step at a time, like a referee checking every move.
