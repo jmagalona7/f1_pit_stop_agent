@@ -5,7 +5,7 @@ from matplotlib.widgets import Button, RadioButtons
 
 from pit_state import copy_params
 from scenarios import SCENARIO_IDS, ALL_NORMAL, STUCK_FR, load_scenario
-from pit_organzier import PitOrganizer, compare_algorithms
+from pit_organizer import PitOrganizer, compare_algorithms
 from reporter import explain, trace_text, metrics_table
 
 # Short scenario names that fit next to a radio button.
@@ -83,8 +83,7 @@ class PitStopGUI(object):
 
     # @author John Wagner
     # @task Selects a choice in one group.
-    # @param label - group name
-    # @param value - choice to select
+    # @param label - group name, value - choice to select
     # @output None
     def set(self, label, value):
         choices = FIELDS[label][0]
