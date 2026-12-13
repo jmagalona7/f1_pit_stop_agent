@@ -1,47 +1,42 @@
-''' The Middle Layer - the four agents that sit between the Pit Organizer (top) and
-    the Safety Monitor (bottom):
-        - Tire Supply Agent            : are the right tires in stock for the weather?
-        - Car Approach & Stopping Agent: can the car stop safely (speed, brakes)?
-        - Environment & Hazard Agent   : is there debris in the box or traffic in the lane?
-        - Crew Task Agent              : which ready crew members are fastest on a wheel?
+''' The Middle Layer - four agents: 
+        - Tire Supply Agent (are the right tires in stock for the weather or the request?)
+        - Car Approach & Stopping Agent (can the car stop safely based on speed/brakes)
+        - Environment & Hazard Agent (is there debris in the box or traffic in the lane?)
+        - Crew Task Agent (which ready crew members are fastest on a wheel?)
 
-    Each one is an AIPython Environment. The Pit Organizer "asks" an agent by calling
-    its do() with a command dictionary, and the agent answers with a percept dictionary.
-    That is the same top-layer / lower-layer idea as Lab 2, where the top layer treats
-    the layer below it as its environment and just reads back a dictionary.
+   The Pit Organizer asks an agent by calling its do() with a command dictionary, and the agent answers with a percept dictionary.
+   We utilize Lab 2 concepts, where the top layer treats the layer below it as its environment and just reads back a dictionary.
 '''
 
 from uncertainty import wheel_costs, member_probs, expected_delay
 
 
-# ----- copied from AIPython: agents.py (Poole & Mackworth, aipython.org) -----
-# Environment is the class every agent in our project is built on. AIPython's
-# version also inherits Displayable, but our agents never print, so we left that off.
+# Pulled from AIPython 
+# The environment is the class every agent in our project is built on.
 class Environment(object):
 
     # @author AIPython (agents.py)
-    # @task The first percept, before anything has been done. Each agent writes its own.
-    # @lab Got from AIPython agents.py - the same Environment base class the Lab 2 robot layers use
+    # @task The first percept, before anything has been done.
+    # @lab Lab 2 robot layers utilize a similar concept 
     # @param none
     # @output percept
     def initial_percept(self):
         raise NotImplementedError("initial_percept")
 
     # @author AIPython (agents.py)
-    # @task Does an action and returns what happened. Each agent writes its own.
-    # @lab Got from AIPython agents.py - Lab 2's layers talk to each other through do()
+    # @task Does an action and returns what happened.
+    # @lab Lab 2's layers talk to each other through do()
     # @param action - the action to do
     # @output percept
     def do(self, action):
         raise NotImplementedError("Environment.do")
-# ----- end of copied AIPython code -----
+        
 
+#### Tire Supply Agent ####
 
-# =====================================================================================
-# 1. Tire Supply Agent
-# =====================================================================================
+''' Confirms the requested tires are in stock and enforces wet tires for rain '''
 class TireSupplyAgent(Environment):
-    """Confirms the requested tires are in stock; enforces wet tires for rain."""
+    
     name = "Tire Supply Agent"
 
     # @author John Wagner
@@ -72,13 +67,13 @@ class TireSupplyAgent(Environment):
                 "sets_in_stock": stock, "wet_track": params.rain}
 
 
-# =====================================================================================
-# 2. Car Approach & Stopping Agent
-# =====================================================================================
+#### Car Approach & Stopping Agent ####
+
+''' Checks the car can stop safely based on the pit-lane speed and the brake temperature. ''' 
 class CarApproachAgent(Environment):
-    """Checks the car can stop safely based on the pit-lane speed and the brake temperature."""
 
     name = "Car Approach & Stopping Agent"
+    
     # Assumed range based on research - these numbers are the safe window (in range)
     BRAKE_LOW, BRAKE_HIGH = 200, 1000
 
@@ -109,11 +104,11 @@ class CarApproachAgent(Environment):
                 "estimated_arrival": 1.0}
 
 
-# =====================================================================================
-# 3. Environment & Hazard Agent
-# =====================================================================================
+
+#### Environment & Hazard Agent ####
+
+''' Environment and Hazard Agent - debris in the box and traffic in the pit lane. '''
 class HazardAgent(Environment):
-    """Environment and Hazard Agent - debris in the box and traffic in the pit lane."""
 
     name = "Environment & Hazard Agent"
 
@@ -140,12 +135,11 @@ class HazardAgent(Environment):
                 "lane_traffic": params.lane_free_at > 0}
 
 
-# =====================================================================================
-# 4. Crew Task Agent
-# =====================================================================================
-class CrewTaskAgent(Environment):
-    """Ranks the ready crew by wheel cost."""
+#### Crew Task Agent ####
 
+''' Ranks the ready crew by wheel cost. '''
+class CrewTaskAgent(Environment):
+    
     name = "Crew Task Agent"
 
     # @author John Wagner
