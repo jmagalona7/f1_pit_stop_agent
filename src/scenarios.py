@@ -1,4 +1,9 @@
-''' Testing the Scenarios s1 to s9 '''
+''' Testing the Scenarios S1 to S9
+
+    Every scenario is the baseline stop (S1) with one or two things changed, so it's
+    easy to see what each one tests. The random stops for the experiments use a
+    fixed seed, so they come out the same every run.
+'''
 
 import random
 
@@ -8,6 +13,7 @@ from uncertainty import Memory
 # Speed factors from the design's worked trace (members 0 to 5, lower = faster).
 FACTORS = {0: 0.9, 1: 1.0, 2: 1.1, 3: 1.2, 4: 1.3, 5: 1.4}
 
+# Scripted wheel results, so a demo shows the same thing every time.
 ALL_NORMAL = {"FL": "normal", "FR": "normal", "RL": "normal", "RR": "normal"}
 STUCK_FR = {"FL": "normal", "FR": "stuck", "RL": "normal", "RR": "normal"}
 
@@ -25,6 +31,8 @@ NAMES = {
     "S9": "Rain but no Intermediates in stock",
 }
 
+# What each scenario SHOULD do - main.py prints this next to the real result so
+# you can check them against each other.
 EXPECTED = {
     "S1": "GO. Best-case stationary 2.28s (total 3.28s).",
     "S2": "GO. clear_debris before raise_car; 3.08s stationary (total 4.08s), 8 actions.",
@@ -41,36 +49,38 @@ EXPECTED = {
 
 # @author John Wagner
 # @task Builds scenario S1..S9: starts from the baseline stop and changes a few inputs.
+# @lab Learned from Lab 4.2 / Lab 4.3 main() - run the same agent on a normal case and then on a changed case (like a machine offline or a road closed)
 # @param sid - scenario id, e.g. "S6"
 # @output (request, params, events, memory, name, expected)
 def load_scenario(sid):
     # Every scenario starts as the plain baseline stop (S1)...
     request = {"tire_compound": "medium", "tires_to_change": 4}
+    # dict(FACTORS) makes a copy, so one scenario can't change another's crew.
     params = PitParams(dict(FACTORS))
     events = {}                             # scripted wheel outcomes (none = random)
     history = {}                            # past outcome counts for memory
 
     # ...and then changes just the one or two things it is testing.
     if sid == "S2":
-        params.debris_present = True
+        params.debris_present = True            # debris in the box
     elif sid == "S3":
-        params.max_time = 1.5
+        params.max_time = 1.5                   # impossible time limit
     elif sid == "S4":
-        params.rain = True
+        params.rain = True                      # wet track, asks for intermediates
         request["tire_compound"] = "intermediate"
     elif sid == "S5":
-        params.lane_free_at = 3.5
+        params.lane_free_at = 3.5               # traffic until 3.5s
     elif sid == "S6":
-        params.debris_present = True
+        params.debris_present = True            # debris + limit + a stuck nut on FR
         params.max_time = 5.0
         events = dict(STUCK_FR)
     elif sid == "S7":
-        params.ready = (0, 1, 2)
+        params.ready = (0, 1, 2)                # only three crew ready
     elif sid == "S8":
-        events = dict(ALL_NORMAL)
+        events = dict(ALL_NORMAL)               # member 0 has been slow 10 times before
         history = {0: {"normal": 0, "slow": 10, "stuck": 0}}
     elif sid == "S9":
-        params.rain = True
+        params.rain = True                      # rain but no intermediates in stock
         params.tires = {"medium": 2, "intermediate": 0}
         request["tire_compound"] = "intermediate"
 
@@ -79,6 +89,7 @@ def load_scenario(sid):
 
 # @author John Wagner
 # @task Makes one random stop for the experiments.
+# @lab Learned from the Phase 3 rubric (fixed seeds) and Lab 3C's experiments (run the searches on many problems)
 # @param rng - random.Random with a fixed seed
 # @output (request, params)
 def random_stop(rng):
@@ -93,14 +104,17 @@ def random_stop(rng):
 
 # @author John Wagner
 # @task Makes n random stops with one seeded generator, so they repeat every run.
+# @lab Learned from the Phase 3 rubric - fixed seeds make results repeatable
 # @param n - number of stops, seed - random seed
 # @output list of (request, params)
 def random_stops(n=50, seed=42):
+    # One generator for all the stops: same seed -> same 50 stops every time.
     rng = random.Random(seed)
     stops = []
     for i in range(n):
         stops.append(random_stop(rng))
     return stops
+
 
 
 
