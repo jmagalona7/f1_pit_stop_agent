@@ -1,4 +1,4 @@
-''The Search State and Inputs of one stop.
+'''The Search State and Inputs of one stop.
 
     State-Space Model
 
@@ -35,6 +35,7 @@ class PitState(object):
     # @lab Learned from Lab 3A/3B - a search node is a state, and the search moves from state to state along arcs
     # @param car_stopped - True once the car is stopped in the box, car_up - True while the car is on the jacks, wheels_done - (FL, FR, RL, RR): None or the id of the member who changed that wheel, debris_clear - True once debris is removed, released - True once the car is released, lane_clear - True once elapsed >= lane_free_at, elapsed - seconds since pit-lane entry
     # @output None
+
     def __init__(self, car_stopped=False, car_up=False, wheels_done=(None, None, None, None),
                  debris_clear=True, released=False, lane_clear=True, elapsed=0.0):
         # These six things together describe exactly where we are in the pit stop.
