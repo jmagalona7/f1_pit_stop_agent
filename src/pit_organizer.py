@@ -1,9 +1,7 @@
 ''' Pit Organizer (top layer)
+   
+    - It doesn't change any wheels itself - it asks the other parts for information, makes the decisions, and hands the plan down.
 
-    The "boss" of the agent. It doesn't change any wheels itself - it asks the other
-    parts for information, makes the decisions, and hands the plan down to the Safety
-    Monitor to carry out. Same idea as the top layer in Lab 2: it treats the layer
-    below it as its environment, sends it a command, and reads back what happened.
 '''
 
 # Decision 1 : Did early checks pass? -> continue or reject
