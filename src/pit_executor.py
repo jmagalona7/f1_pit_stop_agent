@@ -1,22 +1,20 @@
-''' Lower Layer :
-      - Carries out the plan step by step, decides each wheel's outcome,
-        re-checks the lane before release, and alerts the Pit Organizer when it
-        must replan
-    - With the plan - it runs each step in order and keeps the real clock,
-      it draws each wheel's outcome (normal, slow, stuck) from the uncertainty model,
-      records each outcome in memory, rechecks hard constraint H4 before release (lane clear),
-      and stops and sends an alert up when should_replan says to do so
+''' Lower Layer Agent: 
+      - Carries out the plan step by step. Decides each wheel's outcome,
+        checks the lane is clear before release,and then alerts the pit organizer agent when it must replan. 
+    
+      - it runs each step in the plan in order and keeps the real clock, it will draw each wheel's outcome
+        (normal, slow, stuck) from the uncertainty model, it will record each outcome into memory which is held in uncertainity.py, 
+        records each outcome in memory, rechecks hard constraint H4 before release (lane clear),
+        and it stops and sends an alert up when should_replan says to do so
 
-    This is the bottom layer from Lab 2: the layer above (the Pit Organizer) hands
-    it a command with do(), and it answers with a percept dictionary saying what
-    actually happened.
+    We utilized Lab 2 when creating this agent. 
 '''
 from pit_state import APPROACH_TIME, BASE_WHEEL_TIME
 from uncertainty import member_probs, sample_outcome, should_replan, DELAY
 
 import random
 
-# ----- copied from AIPython: agents.py (Poole & Mackworth, aipython.org) -----
+# Copied from AI Python 
 # Environment is the class every agent in our project is built on. AIPython's
 # version also inherits Displayable, but our agents never print, so we left that off.
 class Environment(object):
