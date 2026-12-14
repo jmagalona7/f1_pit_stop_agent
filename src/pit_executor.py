@@ -15,13 +15,11 @@ from uncertainty import member_probs, sample_outcome, should_replan, DELAY
 import random
 
 # Copied from AI Python 
-# Environment is the class every agent in our project is built on. AIPython's
-# version also inherits Displayable, but our agents never print, so we left that off.
+# Environment is the class every agent in our project is built on.
 class Environment(object):
 
     # @author AIPython (agents.py)
-    # @task The first percept, before anything has been done. Each agent writes its own.
-    # @lab Got from AIPython agents.py - the same Environment base class the Lab 2 robot layers use
+    # @task The first percept, before anything has been done.
     # @param none
     # @output percept
     def initial_percept(self):
