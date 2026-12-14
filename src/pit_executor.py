@@ -56,12 +56,12 @@ class SafetyMonitor(Environment):
             for wheel in events:
                 self.events[wheel] = events[wheel]
 
-        # So we only warn about going over the time limit once.
+        # So we only warn about going over the time limit on time
         self.over_limit_reported = False
 
     # @author Mackenzie Mann
     # @task First Percept
-    # @lab Learned from Lab 2 / AIPython agents.py - an Environment gives a first percept before anything happens
+    # @lab Learned from Lab 2 / AIPython agents.py 
     # @param None
     # @output {status, elapsed}
     def initial_percept(self):
@@ -69,7 +69,6 @@ class SafetyMonitor(Environment):
 
     # @author Mackenzie Mann
     # @task Best-case time of one wheel change : 0.4 x speed factor
-    # @lab Not from a lab - the wheel-time rule from our design
     # @param member - crew id
     # @output seconds
     def wheel_time(self, member):
@@ -77,9 +76,9 @@ class SafetyMonitor(Environment):
 
 
     # @author Mackenzie Mann
-    # @task Carries out a plan step by step : draws each wheel's outcome, records it in memory, holds
-    #       if the lane is not clear and stops with an event alert when should_replan says so
-    # @lab Learned from Lab 2 (lower layer does the command and reports back in a dictionary) and Lab 4.2 run_scenario() (go through the schedule one item at a time, printing a log line each time)
+    # @task Carries out a plan step by step (draws each wheel's outcome, records it in into memory, 
+    #        holds if the lane is not clear and stops with an event alert when should_replan says so
+    # @lab Learned from Lab 2 and Lab 4.2 run_scenario() (go through the schedule one item at a time, printing a log line each time)
     # @param command - {plan, elapsed (start time), wheels_done}
     # @output percept {status : done or event, elapsed, wheels_done, log, reason, steps_done}
     def do(self, command):
@@ -87,7 +86,8 @@ class SafetyMonitor(Environment):
         # run the plan one step at a time, keeping the real clock as we go
         plan = command["plan"]
         t = command["elapsed"]
-        done = {} # wheel -> member, wheels finished so far
+        #wheel -> member, wheels finished so far 
+        done = {} 
 
         # If we're picking up after a replan, start with the wheels already done.
         for wheel in command["wheels_done"]:
