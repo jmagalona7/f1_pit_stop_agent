@@ -14,33 +14,34 @@ from uncertainty import member_probs, sample_outcome, should_replan, DELAY
 
 import random
 
-# Copied from AI Python 
-# Environment is the class every agent in our project is built on.
+# Pulled from AIPython 
+# The environment is the class every agent in our project is built on.
 class Environment(object):
 
     # @author AIPython (agents.py)
     # @task The first percept, before anything has been done.
+    # @lab Lab 2 robot layers utilize a similar concept 
     # @param none
     # @output percept
     def initial_percept(self):
         raise NotImplementedError("initial_percept")
 
     # @author AIPython (agents.py)
-    # @task Does an action and returns what happened. Each agent writes its own.
-    # @lab Got from AIPython agents.py - Lab 2's layers talk to each other through do()
+    # @task Does an action and returns what happened.
+    # @lab Lab 2's layers talk to each other through do()
     # @param action - the action to do
     # @output percept
     def do(self, action):
         raise NotImplementedError("Environment.do")
-# ----- end of copied AIPython code -----
+          
 
-''' Lower Layer : carries out a plan and reports back'''
+''' Lower Layer : carries out a plan and reports back '''
 class SafetyMonitor(Environment):
 
     # @author Mackenzie Mann
     # @task Creates the lower layer that carries out plans.
-    # @lab Learned from Lab 2 - the lowest layer is an Environment the layer above sends commands to
-    # @param params - PitParams, memory - Memory, seed - random seed for wheel outcomes, events - scripted outcomes ({"FR": "stuck"}) so the demo shows a stuck nut instead of hoping for one
+    # @lab Learned from Lab 2 (the lowest layer is an Environment that the layer above sends commands to)
+    # @param params - PitParams, memory - Memory, seed - random seed for wheel outcomes, events - scripted outcomes ({"FR": "stuck"}) 
     # @output None
     def __init__(self, params, memory, seed=42, events=None):
         self.params = params
