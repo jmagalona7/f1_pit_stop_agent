@@ -86,10 +86,11 @@ class SafetyMonitor(Environment):
         # run the plan one step at a time, keeping the real clock as we go
         plan = command["plan"]
         t = command["elapsed"]
+      
         #wheel -> member, wheels finished so far 
         done = {} 
 
-        # If we're picking up after a replan, start with the wheels already done.
+        # if we are picking up after a replan then start with the wheels already done
         for wheel in command["wheels_done"]:
             done[wheel] = command["wheels_done"][wheel]
 
@@ -99,14 +100,14 @@ class SafetyMonitor(Environment):
             step = plan[i]
 
             if step.action == "change_wheel":
-                # This is the uncertainty - how did the wheel change go?
-                # A scripted event (for the demo) wins; it's used once and then removed.
+                # this is the uncertainty - how the wheel change went 
+                # a scripted event for the demo - it is used once and then removed
                 if step.wheel in self.events:
                     outcome = self.events[step.wheel]
                     del self.events[step.wheel]
                     source = "scripted event"
 
-                # Otherwise roll the dice using this member's chances from memory.
+                # otherwise roll the dice using this member's chances from memory
                 else:
                     probs = member_probs(self.memory.counts(step.member))
                     outcome = sample_outcome(probs, self.rng)
@@ -123,29 +124,28 @@ class SafetyMonitor(Environment):
                             "member": step.member, "outcome": outcome,
                             "note": f"{source}, took {took:.2f}s"})
 
-                # look ahead - if everything else goes perfectly, when do we finish?
+                # if everything else goes perfectly, when do we finish
                 # then ask if this result means a new plan
                 rest = 0.0
                 for later in plan[i + 1:]:
                     rest += self.best_duration(later)
 
-                # Stationary time doesn't count the 1.0s drive in, so take it off.
+                # stationary time doesn't count the 1.0s drive in so taking it off
                 projected = round(t + rest - APPROACH_TIME, 3)
                 replan, why = should_replan(outcome, projected, self.params.max_time,
                                             self.over_limit_reported)
 
                 if replan:
-                    # the organizer reports a missed limit once, so we don't raise it again
-                    # on every later wheel.
+                    # the organizer reports a missed limit once, so we don't raise it again on every later wheel.
                     if self.params.max_time is not None and projected > self.params.max_time:
                         self.over_limit_reported = True
 
-                    # stop here and tell the Pit Organizer what happened
+                    # telling the Pit Organizer what happened
                     return {"status": "event", "reason": why, "elapsed": t,
                             "wheels_done": done, "log": log, "steps_done": i + 1}
                 continue
 
-            # A planned hold: wait until the lane is clear (or don't wait if it already is).
+            # a planned hold - wait until the lane is clear (or don't wait if it already is cleared)
             if step.action == "hold":
                 t = max(t, self.params.lane_free_at)
                 log.append({"t_end": t, "action": "hold", "member": None,
@@ -154,41 +154,30 @@ class SafetyMonitor(Environment):
                 continue
 
             if step.action == "lower_car_and_release" and t < self.params.lane_free_at:
-                # last safety check before letting the car go - is the lane clear?
-                # if not, hold it -- never release it into traffic
+                # last safety check before letting the car go making sure the lane is cleared 
+                # if is is not, hold it so we never release it into traffic
                 t = self.params.lane_free_at
                 log.append({"t_end": t, "action": "hold", "member": None,
                             "outcome": "ok", "note": "SAFETY : lane not clear at release, held (H4)"})
 
-            # Every other step (approach, debris, raise, release) takes exactly its planned time.
+            # every other step (approach, debris, raise, release) takes exactly its planned time
             t = round(t + (step.end - step.start), 3)
             log.append({"t_end": t, "action": step.action, "member": None,
                         "outcome": "ok", "note": ""})
 
-        # Made it through the whole plan without needing to replan.
+        # made it through the whole plan without needing any replan
         return {"status": "done", "elapsed": t, "wheels_done": done, "log": log,
                 "reason": "", "steps_done": len(plan)}
 
 
     # @author Mackenzie Mann
     # @task Planned time of one step with no delays - project the finish time
-    # @lab Not from a lab - a helper for the look-ahead in do()
     # @param step - a Step
     # @output seconds
     def best_duration(self, step):
         if step.action == "change_wheel":
             return self.wheel_time(step.member)
-        # A hold is worked out at release time, so it adds nothing here.
+        # a hold is worked out at release time, so it adds nothing here.
         if step.action == "hold":
             return 0.0
         return step.end - step.start
-
-            
-            
-
-      
-            
-      
-    
-
-    
