@@ -50,8 +50,7 @@ class SafetyMonitor(Environment):
         # fixed seed - the random wheel results come out the same every run
         self.rng = random.Random(seed)
 
-        # scripted results for the scenario. they let the demo show a stuck nut every time
-        # instead of hoping for one
+        # scripted results for the scenario. For the demo, I want to make sure that we show the stuck nut. 
         self.events = {}
         if events is not None:
             for wheel in events:
