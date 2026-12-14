@@ -41,28 +41,27 @@ class TireSupplyAgent(Environment):
 
     # @author John Wagner
     # @task Checks the requested tires are in stock and intermediates are used in rain.
-    # @lab Learned from Lab 2 (a lower layer answers do() with a dictionary) and Lab 5.1 (sense() turns the world into facts the top layer reads)
+    # @lab Learned from Lab 2 and Lab 5.1 
     # @param action - command {request, params, memory, mode}
     # @output percept {ok, requested, required, sets_in_stock, wet_track}
     def do(self, action):
-        # Pull out the two things this agent cares about: what was asked for
-        # (the request) and what the pit actually has (the params).
+        # pull out the request and the params which this agent cares about
         request, params = action["request"], action["params"]
 
-        # In the rain the car must get intermediates; otherwise whatever was asked for.
+        # if there is rain then the car must get intermediates - otherwise whatever was asked for  
         if params.rain:
             needed = "intermediate"
         else:
             needed = request["tire_compound"]
 
-        # How many full sets of the requested compound are in the garage.
-        # .get(..., 0) means "0 if we don't stock that compound at all".
+        # how many full sets of the requested compound/tires are in the garage
+        # 0 would be returned if that compound is not even stocked 
         stock = params.tires.get(request["tire_compound"], 0)
 
-        # OK only if we have a full set AND it's the right compound for the weather.
+        # it is ok only if we have a full set and it's the right compound for the weather
         ok = stock >= 1 and request["tire_compound"] == needed
 
-        # This dictionary is the "percept" - the report the Pit Organizer reads.
+        # the report the Pit Organizer reads
         return {"ok": ok, "requested": request["tire_compound"], "required": needed,
                 "sets_in_stock": stock, "wet_track": params.rain}
 
@@ -74,30 +73,29 @@ class CarApproachAgent(Environment):
 
     name = "Car Approach & Stopping Agent"
     
-    # Assumed range based on research - these numbers are the safe window (in range)
+    # assumed range based on research - these numbers are the safe window (in range)
     BRAKE_LOW, BRAKE_HIGH = 200, 1000
 
     # @author John Wagner
-    # @task Checks the car can stop safely : pit-lane speed and brake temperatures
-    # @lab Learned from Lab 2 (lower layer reports back in a dictionary) and Lab 4.1 (each safety rule is its own simple check)
+    # @task Checks the car can stop safely based on the pit-lane speed and brake temperatures
+    # @lab Learned from Lab 2 and Lab 4.1 
     # @param action - command {request, params, memory, mode}
     # @output percept {ok, speed_kmh, limit_kmh, brakes_ok, estimated_arrival}
     def do(self, action):
         params = action["params"]
 
-        # Checks that every wheel's brake temperature is in the safe window.
-        # We start by assuming the brakes are fine, then look at each of the four
-        # temperatures - if even one is too cold or too hot, the brakes are not ok.
+        # checks that every wheel's brake temperature is in the safe window.
+        # if one is too hot or cold, then it is not ok
         brakes_ok = True
         for temp in params.brake_temps:
             if temp < self.BRAKE_LOW or temp > self.BRAKE_HIGH:
                 brakes_ok = False
 
         # The car must be at or under the pit-lane speed limit
-        # (hard rule number 1, H1 in the design).
+        # hard rule number 1 
         speed_ok = params.speed <= params.speed_limit
 
-        # The car is only safe to stop if BOTH the speed and the brakes are fine.
+        # the car is only safe to stop if both the speed and the brakes are fine
         # estimated_arrival is the 1.0s approach time used in the plan.
         return {"ok": speed_ok and brakes_ok, "speed_kmh": params.speed,
                 "limit_kmh": params.speed_limit, "brakes_ok": brakes_ok,
@@ -114,22 +112,21 @@ class HazardAgent(Environment):
 
     # @author John Wagner
     # @task Reports debris in the box and traffic in the pit lane
-    # @lab Learned from Lab 4.3 (the agent perceives what is blocked, like closed roads, so the plan can work around it) and Lab 2 (report back in a dictionary)
+    # @lab Learned from Lab 4.3 and Lab 2 
     # @param action - command {request, params, memory, mode}
     # @output percept {debris, debris_delay, lane_clear_at, lane_traffic}
     def do(self, action):
         params = action["params"]
 
-        # Debris costs 0.8s to clear, no debris costs nothing.
-        # (0.8 matches DEBRIS_TIME in pit_state.py.)
+        # debris costs 0.8s to clear, no debris costs nothing.
+        # the 0.8 matches DEBRIS_TIME in pit_state.py 
         if params.debris_present:
             debris_delay = 0.8
         else:
             debris_delay = 0.0
 
         # lane_free_at is the second the pit lane is clear of other cars.
-        # Anything above 0 means there is traffic, so the car may have to hold
-        # before it is released (hard rule H4).
+        # anything above 0 means there is traffic, so the car may have to hold before it is released (hard rule number 4)
         return {"debris": params.debris_present, "debris_delay": debris_delay,
                 "lane_clear_at": params.lane_free_at,
                 "lane_traffic": params.lane_free_at > 0}
@@ -137,48 +134,47 @@ class HazardAgent(Environment):
 
 #### Crew Task Agent ####
 
-''' Ranks the ready crew by wheel cost. '''
+''' ranks the ready crew by wheel cost. '''
 class CrewTaskAgent(Environment):
     
     name = "Crew Task Agent"
 
-    # @author John Wagner
-    # @task Ranks the ready crew by wheel cost (speed + expected delay from memory)
-    # @lab Learned from Lab 4.2 (pick the best option, break ties by a second value) and Lab 2 (top layer remembers past results)
+    # @author John Wagner, Mackenzie Mann 
+    # @task ranks the ready crew by wheel cost, speed and expected delay from memory
+    # @lab Learned from Lab 4.2 and Lab 2 
     # @param action - command {request, params, memory, mode}
     # @output percept {ready, enough_crew, ranked_by_cost, wheel_cost, expected_delay}
     def do(self, action):
 
         params, memory = action["params"], action["memory"]
 
-        # How long each member is likely to take on one wheel. In mode "E" this
-        # adds each person's expected delay from memory; in mode "B" it is just
-        # their best-case speed.
+        # how long each member is likely to take on one wheel
+        # for mode "E" this will add each person's expected delay from memory
+        # for mode "B" it is just their best-case speed
         costs = wheel_costs(params, memory, action["mode"])
 
-        # Rank: cheapest first. We sort (cost, member) pairs - because the cost
-        # comes first in each pair, sort() orders by cost, and any ties go to the
-        # lower member id (the second value in the pair).
+        # rank - cheapest first
+        # we sort the (cost, member) pairs - because the cost comes first in each pair 
+        # any ties go to the lower member id - the second value in the pair
         pairs = []
         for m in params.ready:
             pairs.append((costs[m], m))
         pairs.sort()
 
-        # Unpack the sorted pairs into a ranked list of members and a
-        # {member: cost} dictionary the organizer can look costs up in.
+        # unpacking the sorted pairs into a ranked list of members and a member:cost dictionary the organizer can look at 
         ranked = []
         ranked_costs = {}
         for cost, m in pairs:
             ranked.append(m)
             ranked_costs[m] = cost
 
-        # Each member's expected extra delay (slow/stuck chances from memory),
-        # so the report shows WHY someone ranked where they did.
+        # each members expected extra delay (slow/stuck chances from memory)
+        # the report shows why someone ranked where they did 
         delays = {}
         for m in params.ready:
             delays[m] = round(expected_delay(member_probs(memory.counts(m))), 3)
 
-        # enough_crew: four wheels need four different people (hard rule H5).
+        # enough_crew is to show that four wheels need four different people (hard rule 5), if there isnt enough crue its false
         return {"ready": list(params.ready), "enough_crew": len(params.ready) >= 4,
                 "ranked_by_cost": ranked, "wheel_cost": ranked_costs,
                 "expected_delay": delays}
