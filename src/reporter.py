@@ -1,18 +1,14 @@
-"""
-reporter.py -- Owner: John Wagner
+'''
+reporter: 
+- Turns the Pit Organizer's result into what the crew chief reads: the plan, the target time, a backup plan, warnings, or a rejection with the reason,
+plus the decision trace.
 
-Turns the Pit Organizer's result into what the crew chief reads: the plan, the target
-time, a backup plan, warnings, or a rejection with the reason, plus the decision trace.
-
-Learned from: the labs' print-out style (Labs 3A-3C print the path, its cost and paths
-expanded; Lab 4.2 prints "ESCORT ... route=... walk=..." lines). This file just puts
-those print-outs together in one place.
-"""
+'''
 
 
 # @author John Wagner
 # @task Writes the plain-English GO / NO-GO report for one stop.
-# @lab Learned from Lab 4.2 run_scenario() (print a clear result line, or tell staff when no schedule exists) and Lab 5.1 (explain why)
+# @lab Learned from Lab 4.2 run_scenario() (print a clear result line, or tell staff when no schedule exists) and Lab 5.1 
 # @param result - the Pit Organizer's result
 # @output text
 def explain(result):
@@ -43,8 +39,7 @@ def explain(result):
     lines.append(f"Soft-constraint score: {result['soft_score']}")
     lines.append(f"Backup plan: {result['backup']}")
     lines.append("")
-    # The plan above is what we hoped for; this part is what really happened,
-    # including any slow or stuck wheels and replans.
+    # The plan above is what we hoped for - this part is what really happened, including any slow or stuck wheels and replans.
     lines.append("--- What actually happened ---")
     for row in result["exec_log"]:
         text = f"  {row['t_end']:.2f}s  {row['action']}"
