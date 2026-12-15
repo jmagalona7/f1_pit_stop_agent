@@ -21,13 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /*
- * F1 Pit Wall - the user interface for the F1 Pit Stop Agent.
- *
- * The window is written in Java (JavaFX), but the agent itself is in Python.
- * When RUN PIT STOP is clicked, this window starts the Python file
- * src/run_from_ui.py with the dropdown choices, reads everything it prints,
- * and puts each part into the right panel. So the window always shows the
- * real results from the same Pit Organizer that main.py uses.
+ * User interface for the F1 Pit Stop Agent.
+ * The window is written in JavaFX, but the agent itself is in Python.
+ * When RUN PIT STOP is clicked, this window starts the Python file src/run_from_ui.py with the dropdown choices, reads everything it prints,
+ * and puts each part into the right panel. So the window always shows the real results from the same Pit Organizer that main.py uses.
  */
 public class Main extends Application {
 
@@ -221,15 +218,22 @@ public class Main extends Application {
 
     // @author John Wagner
     // @task Reads the dropdowns and runs the agent in the background so the window doesn't freeze
-    // @lab Learned from Lab 2 - the top layer sends a command down and waits for the report
     // @param none
     // @output None
     private void runPitStop() {
 
         // Turn the dropdown text into the words the Python file expects
-        String scenario = scenarioBox.getValue().split(" ")[0];      // "S6 - Stuck nut" -> "S6"
-        String algorithm = algorithmBox.getValue().equals("UCS") ? "ucs" : "astar";
-        String mode = modeBox.getValue().substring(0, 1);            // "E" or "B"
+        String scenario = scenarioBox.getValue().split(" ")[0];     
+        String algorithm;
+        if (algorithmBox.getValue().equals("UCS"))
+        {
+            algorithm = "ucs";
+        } 
+        else
+        {
+            algorithm = "astar";
+        }
+        String mode = modeBox.getValue().substring(0, 1);            
         String event = eventCode(eventBox.getValue());
 
         // Show that it's working (the agent takes a second or two)
