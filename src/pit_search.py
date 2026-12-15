@@ -1,10 +1,9 @@
 ''' Implementation of our Search Algorithms:
       - Search A : Uniform-Cost Search (UCS) = the same searcher with heuristic h = 0
-      - Search B: A* with our heuristic h(s) = r x (cheapest unused wheel cost) + 0.3
+      - Search B :  A* with our heuristic h(s) = r x (cheapest unused wheel cost) + 0.3
 
-    The search looks for the cheapest (fastest) list of actions that takes the car
-    from entering the pit lane to being released. Most of the work is deciding which
-    crew member changes which wheel.
+    The search looks for the cheapest list of actions that takes the car from entering the pit lane to being released. 
+    
 '''
 
 import heapq
@@ -14,19 +13,13 @@ import time
 from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME, initial_state,
                        copy_state, members_used, wheels_left)
 
-# ----- copied from AIPython (Poole & Mackworth, aipython.org) -----
+# Copied from AIPython 
 # Search_problem, Arc and Path come from searchProblem.py.
 # FrontierPQ and SearcherMPP come from searchGeneric.py and searchMPP.py.
-# AIPython spreads the searcher over three classes (Searcher -> AStarSearcher ->
-# SearcherMPP); we put just the parts we use into one class. We also left out the
-# display(...) lines that print the search as it runs, since we never print them.
-
-# A search problem. PitStopProblem below fills in each method.
 class Search_problem(object):
 
     # @author AIPython (searchProblem.py)
     # @task Returns the start node
-    # @lab Got from AIPython searchProblem.py - the same Search_problem class Labs 3A, 3B and 3C build on
     # @param none
     # @output start node
     def start_node(self):
@@ -34,7 +27,6 @@ class Search_problem(object):
 
     # @author AIPython (searchProblem.py)
     # @task True if node is a goal
-    # @lab Got from AIPython searchProblem.py (Labs 3A-3C)
     # @param node - a node
     # @output True or False
     def is_goal(self, node):
@@ -42,7 +34,6 @@ class Search_problem(object):
 
     # @author AIPython (searchProblem.py)
     # @task Returns the arcs out of node
-    # @lab Got from AIPython searchProblem.py (Labs 3A-3C)
     # @param node - a node
     # @output list of Arc
     def neighbors(self, node):
@@ -50,7 +41,6 @@ class Search_problem(object):
 
     # @author AIPython (searchProblem.py)
     # @task Heuristic value of node, 0 unless a problem gives a better guess
-    # @lab Got from AIPython searchProblem.py - Lab 3C shows that h = 0 turns A* into lowest-cost search
     # @param n - a node
     # @output number
     def heuristic(self, n):
@@ -62,7 +52,6 @@ class Arc(object):
 
     # @author AIPython (searchProblem.py)
     # @task Stores one arc
-    # @lab Got from AIPython searchProblem.py - Labs 3A and 3B build their graphs out of Arcs
     # @param from_node - where the arc starts, to_node - where it ends, cost - non-negative cost, action - action name
     # @output None
     def __init__(self, from_node, to_node, cost=1, action=None):
@@ -79,7 +68,6 @@ class Path(object):
 
     # @author AIPython (searchProblem.py)
     # @task Makes a path, either just a start node or an older path plus one arc
-    # @lab Got from AIPython searchProblem.py - Lab 3B's priority is path.cost, which this class keeps
     # @param initial - a node or a Path, arc - the arc added (None for a start node)
     # @output None
     def __init__(self, initial, arc=None):
@@ -93,7 +81,6 @@ class Path(object):
 
     # @author AIPython (searchProblem.py)
     # @task Returns the node at the end of the path
-    # @lab Got from AIPython searchProblem.py (Labs 3A-3C)
     # @param none
     # @output node
     def end(self):
@@ -108,7 +95,6 @@ class FrontierPQ(object):
 
     # @author AIPython (searchGeneric.py)
     # @task Makes an empty priority queue
-    # @lab Got from AIPython searchGeneric.py - the FrontierPQ we used for lowest-cost search in Lab 3B (and heappush/heappop in Lab 4.2)
     # @param none
     # @output None
     def __init__(self):
@@ -117,7 +103,6 @@ class FrontierPQ(object):
 
     # @author AIPython (searchGeneric.py)
     # @task True if the queue is empty
-    # @lab Got from AIPython searchGeneric.py (Lab 3B)
     # @param none
     # @output True or False
     def empty(self):
@@ -125,7 +110,6 @@ class FrontierPQ(object):
 
     # @author AIPython (searchGeneric.py)
     # @task Adds a path with the value to minimize
-    # @lab Got from AIPython searchGeneric.py (Lab 3B)
     # @param path - a Path, value - cost + heuristic
     # @output None
     def add(self, path, value):
@@ -136,7 +120,6 @@ class FrontierPQ(object):
 
     # @author AIPython (searchGeneric.py)
     # @task Removes and returns the path with the smallest value
-    # @lab Got from AIPython searchGeneric.py (Lab 3B)
     # @param none
     # @output Path
     def pop(self):
@@ -145,13 +128,12 @@ class FrontierPQ(object):
         return path
 
 
-# A* search with multiple-path pruning (MPP): a node already explored is skipped.
-# With a heuristic of 0 this is exactly Uniform-Cost Search.
+# A* search with multiple-path pruning - a node already explored is skipped.
+# With a heuristic of 0 this is Uniform-Cost Search.
 class SearcherMPP(object):
 
     # @author AIPython (searchGeneric.py, searchMPP.py)
     # @task Sets up the searcher with the start path on the frontier
-    # @lab Got from AIPython searchMPP.py - the SearcherMPP we ran in Lab 3C
     # @param problem - a Search_problem
     # @output None
     def __init__(self, problem):
@@ -163,7 +145,6 @@ class SearcherMPP(object):
 
     # @author AIPython (searchGeneric.py)
     # @task Adds a path with value = cost so far + heuristic
-    # @lab Got from AIPython searchGeneric.py - f = g + h from Lab 3C (with h = 0 it is Lab 3B's g only)
     # @param path - a Path
     # @output None
     def add_to_frontier(self, path):
@@ -172,7 +153,6 @@ class SearcherMPP(object):
 
     # @author AIPython (searchMPP.py)
     # @task Returns the cheapest path to a goal, or None if there is none
-    # @lab Got from AIPython searchMPP.py - Lab 3C's A* with multiple-path pruning
     # @param none
     # @output Path or None
     def search(self):
@@ -196,11 +176,10 @@ class SearcherMPP(object):
                         self.add_to_frontier(Path(self.path, arc))
         # The frontier ran out without reaching the goal, so there's no solution.
         return None
-# ----- end of copied AIPython code -----
 
-# Soft constraint 2 is preferring the fastest crew member. When the car must hold for
-# traffic, a slow and fast crew finish at the same time, so they both cost the same.
-# An extra tiny search cost on wheel changes makes the search pick the faster crew.
+
+# Soft constraint 2 is preferring the fastest crew member. When the car must hold for traffic, a slow and fast crew finish at the same time, 
+# so they both cost the same. An extra tiny search cost on wheel changes makes the search pick the faster crew.
 # It is too small to change the reported time.
 TIE_BREAK = 0.000001
 
@@ -210,7 +189,7 @@ class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task sets up the pit stop as an AIPython search problem
-    # @lab Learned from Labs 3A-3C - we fill in AIPython's Search_problem the same way the labs' graph problems do
+    # @lab Learned from Labs 3A and 3C - we fill in AIPython's Search_problem the same way the labs graph problems did 
     # @param params - PitParams for the stop, start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds} per wheel change, use_heuristic - True = A*, False = UCS (h=0)
     # @output None
     def __init__(self, params, start=None, wheel_cost=None, use_heuristic=True):
@@ -235,8 +214,8 @@ class PitStopProblem(Search_problem):
         self.use_heuristic = use_heuristic
 
     # @author Jessamine Magalona
-    # @task Returns the state the search starts from (search_problem method)
-    # @lab Learned from Labs 3A-3C - every search problem gives a start node
+    # @task Returns the state the search starts from 
+    # @lab Learned from Labs 3A and 3C - every search problem gives a start node
     # @param none
     # @output the start PitState
     def start_node(self):
@@ -244,7 +223,7 @@ class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task Goal test from the design - the car has been released
-    # @lab Learned from Labs 3A-3C - every search problem gives a goal test
+    # @lab Learned from Labs 3A and 3C - every search problem gives a goal test
     # @param state - a PitState
     # @output True if released
     def is_goal(self, state):
@@ -252,9 +231,8 @@ class PitStopProblem(Search_problem):
         return state.released
 
     # @author Jessamine Magalona
-    # @task Lists every legal action from state s as an AIPython Arc, in the design's
-    #       fixed order: approach, clear debris, raise, change wheel (wheel outer loop,
-    #       member inner loop), release, or hold until the lane is clear.
+    # @task Lists every legal action from state s as an AIPython Arc, 
+    # implemented in the design's fixed order: approach, clear debris, raise, change wheel (wheel outer loop, member inner loop), release, or hold until the lane is clear.
     # @lab Learned from Lab 3B (neighbors are Arcs with costs) and Lab 4.3 (only legal choices: one person per task)
     # @param s - the current PitState
     # @output list of Arc(from_state, to_state, cost, action name)
@@ -262,8 +240,8 @@ class PitStopProblem(Search_problem):
         arcs = []
         used = members_used(s)     # members who already did a wheel can't do another
 
-        # Each "if" below is one action. It's only added when its rules are met,
-        # so the search can never build an illegal pit stop.
+        # Each if statement below is one action.
+        # It's only added when its rules are met, so the search can never build an illegal pit stop.
 
         # Car hasn't stopped yet -> the only thing to do is drive in and stop.
         if not s.car_stopped:
@@ -320,7 +298,7 @@ class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task A* estimate of time left: wheels left x cheapest unused member + 0.3s release.
-    #       Never overestimates (admissible), so A* finds the same cost as UCS.
+    #       Never overestimates, so A* finds the same cost as UCS.
     #       Returns 0 for UCS, and infinity if not enough crew are left.
     # @lab Learned from Lab 3C - an admissible heuristic (never too high) still finds the cheapest path, and scale 0 = UCS
     # @param s - a PitState
@@ -348,7 +326,7 @@ class PitStopProblem(Search_problem):
         cheapest = min(self.wheel_cost[m] for m in unused)
         return r * cheapest + RELEASE_TIME
 
-    # ---- helper ----------------------------------------------------------------
+
     # @author Jessamine Magalona
     # @task Copies s and adds the action's time (and updates lane_clear).
     # @lab Learned from AIPython stripsForwardPlanner - an action makes a new state from a copy of the old one
@@ -364,8 +342,7 @@ class PitStopProblem(Search_problem):
 
 
 # @author Jessamine Magalona
-# @task Runs UCS or A* with AIPython's SearcherMPP (Lab 3C: MPP with h=0 is
-#       lowest-cost search) and records the rubric's measurements.
+# @task Runs UCS or A* with AIPython's SearcherMPP (Lab 3C: MPP with h=0 is lowest-cost search) and records the rubric's measurements.
 # @lab Got from Lab 3C's run_search() - make the searcher, call search(), return a dictionary of cost, expanded and path
 # @param params - PitParams, algo - "astar" or "ucs", start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds}, or None for best case
 # @output {algo, found, path, cost, expanded, runtime_ms}
