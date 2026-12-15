@@ -1,23 +1,23 @@
 1. UCS vs A* on every scenario
 Case | Algorithm | Found? | Total cost (s) | States explored | Runtime (ms) | Valid? | Agent decision
-S1 | UCS | True | 3.28 | 1024 | 13.419 | True | GO, 2.28s stationary, 0 replans
-S1 | ASTAR | True | 3.28 | 245 | 6.225 | True | GO, 2.28s stationary, 0 replans
-S2 | UCS | True | 4.08 | 1025 | 13.074 | True | GO, 3.08s stationary, 0 replans
-S2 | ASTAR | True | 4.08 | 246 | 6.0 | True | GO, 3.08s stationary, 0 replans
-S3 | UCS | True | 3.28 | 1024 | 12.958 | True | NO-GO: The 1.5s limit cannot be met
-S3 | ASTAR | True | 3.28 | 245 | 6.062 | True | NO-GO: The 1.5s limit cannot be met
-S4 | UCS | True | 3.28 | 1024 | 13.164 | True | GO, 2.28s stationary, 0 replans
-S4 | ASTAR | True | 3.28 | 245 | 6.022 | True | GO, 2.28s stationary, 0 replans
-S5 | UCS | True | 3.8 | 1408 | 15.305 | True | GO, 2.8s stationary, 0 replans
-S5 | ASTAR | True | 3.8 | 1049 | 16.766 | True | GO, 2.8s stationary, 0 replans
-S6 | UCS | True | 4.08 | 1025 | 13.437 | True | GO, 5.58s stationary, 1 replans
-S6 | ASTAR | True | 4.08 | 246 | 6.35 | True | GO, 5.58s stationary, 1 replans
-S7 | UCS | False | None | 75 | 0.619 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
-S7 | ASTAR | False | None | 75 | 0.662 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
-S8 | UCS | True | 3.28 | 1024 | 13.413 | True | GO, 2.44s stationary, 0 replans
-S8 | ASTAR | True | 3.28 | 245 | 6.286 | True | GO, 2.44s stationary, 0 replans
-S9 | UCS | True | 3.28 | 1024 | 13.51 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
-S9 | ASTAR | True | 3.28 | 245 | 6.198 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
+S1 Baseline | UCS | True | 3.28 | 1024 | 13.089 | True | GO, 2.28s stationary, 0 replans
+S1 Baseline | ASTAR | True | 3.28 | 245 | 6.172 | True | GO, 2.28s stationary, 0 replans
+S2 Debris | UCS | True | 4.08 | 1025 | 12.935 | True | GO, 3.08s stationary, 0 replans
+S2 Debris | ASTAR | True | 4.08 | 246 | 6.002 | True | GO, 3.08s stationary, 0 replans
+S3 1.5s limit | UCS | True | 3.28 | 1024 | 12.795 | True | NO-GO: The 1.5s limit cannot be met
+S3 1.5s limit | ASTAR | True | 3.28 | 245 | 5.967 | True | NO-GO: The 1.5s limit cannot be met
+S4 Rain | UCS | True | 3.28 | 1024 | 12.714 | True | GO, 2.28s stationary, 0 replans
+S4 Rain | ASTAR | True | 3.28 | 245 | 6.082 | True | GO, 2.28s stationary, 0 replans
+S5 Lane traffic | UCS | True | 3.8 | 1408 | 14.545 | True | GO, 2.8s stationary, 0 replans
+S5 Lane traffic | ASTAR | True | 3.8 | 1049 | 16.018 | True | GO, 2.8s stationary, 0 replans
+S6 Stuck nut | UCS | True | 4.08 | 1025 | 12.842 | True | GO, 5.58s stationary, 1 replans
+S6 Stuck nut | ASTAR | True | 4.08 | 246 | 6.142 | True | GO, 5.58s stationary, 1 replans
+S7 Three Crew | UCS | False | None | 75 | 0.587 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
+S7 Three Crew | ASTAR | False | None | 75 | 0.626 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
+S8 Memory | UCS | True | 3.28 | 1024 | 12.846 | True | GO, 2.44s stationary, 0 replans
+S8 Memory | ASTAR | True | 3.28 | 245 | 6.037 | True | GO, 2.44s stationary, 0 replans
+S9 No intermediates | UCS | True | 3.28 | 1024 | 12.969 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
+S9 No intermediates | ASTAR | True | 3.28 | 245 | 5.968 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
 
 2. UCS vs A* on 50 random stops (seed 42)
 Same total cost found: 50 of 50 stops
