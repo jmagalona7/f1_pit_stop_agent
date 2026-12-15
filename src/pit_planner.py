@@ -1,4 +1,4 @@
-'' Deterministic Planning that checks preconditions, updates, and achieves a goal
+''' Deterministic Planning that checks preconditions, updates, and achieves a goal
 
     Three jobs:
       1. Path -> plan : turn the search's answer into an ordered, time-stamped plan
