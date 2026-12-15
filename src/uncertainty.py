@@ -42,7 +42,7 @@ class Memory(object):
     def counts(self, member):
         if member in self.outcomes:
             return self.outcomes[member]
-        # Someone we've never seen before has no results yet 
+        # someone we've never seen before has no results yet 
         return {"normal": 0, "slow": 0, "stuck": 0}
 
     # @author Mackenzie Mann
