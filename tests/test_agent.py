@@ -1,15 +1,11 @@
-''' Test functions - sets up a known case, uses assert to check the answer, and prints
-    passed if it holds
-
-    Every test works the same way as the asserts at the bottom of Labs 4.2, 4.3 and
-    5.1: set up a case we already know the answer to, run our code, and assert that
-    the answer matches. If an assert is wrong, Python stops and shows which line.
+''' Test functions 
+     - sets up a known case, uses assert to check the answer, and prints passed if it holds    
 '''
+
 import random
 import sys
 
-# Our code is in the src/ folder, not in tests/, so tell Python to look there too.
-# ("src" is relative to the repository root, the folder you run from.)
+# Our code is in the src/ folder, not in tests/, so tell Python to look there.
 sys.path.insert(0, "src")
 
 from pit_state import PitParams
@@ -24,8 +20,7 @@ from pit_organizer import PitOrganizer
 
 
 # @author John Wagner
-# @task Checks two times are equal to 2 decimal places.
-# @lab Not from a lab - decimals aren't always exact in Python (0.1 + 0.2 isn't exactly 0.3), so we compare "close enough"
+# @task Checks two times are equal to 2 decimal places (basically the same)
 # @param a - a time, b - a time
 # @output True or False
 def close(a, b):
@@ -34,7 +29,6 @@ def close(a, b):
 
 # @author John Wagner
 # @task Lists the members who change a wheel in a plan (sorted).
-# @lab Not from a lab - a helper for the tests
 # @param plan - list of Steps
 # @output sorted list of ids
 def members_in(plan):
@@ -56,7 +50,7 @@ def run(sid, algo="astar", mode="E"):
     return PitOrganizer(memory, algo, mode).run(request, params, events)
 
 
-# ============================== SEARCH (Jessamine) ==============================
+
 # @author Jessamine Magalona
 # @task T1: dry, no debris: total 3.28s (2.28s stationary) with members 0-3.
 # @lab Learned from Lab 3B - lowest-cost search must find the cheapest path, checked with assert
@@ -108,7 +102,6 @@ def test_T2_alternative_plan():
 
 # @author Jessamine Magalona
 # @task T11: lane clear at 3.5s gives one 0.52s hold and 3.80s total.
-# @lab Not from a lab - our own hard rule H4 (no release into traffic)
 # @param none
 # @output prints Passed
 def test_T11_lane_traffic():
@@ -166,10 +159,10 @@ def test_heuristic_at_start():
     print("Passed heuristic at start")
 
 
-# ============================== PLANNER (Jessamine) =============================
+
 # @author Jessamine Magalona
 # @task A found plan passes the STRIPS simulator; swapped or unfinished plans fail.
-# @lab Learned from AIPython's STRIPS chapter - an action can only happen when its preconditions hold
+# @lab Explored the AIPython's STRIPS chapter - an action can only happen when its preconditions hold
 # @param none
 # @output prints Passed
 def test_simulator():
@@ -188,7 +181,7 @@ def test_simulator():
     print("Passed simulator")
 
 
-# ============================== CONSTRAINTS (Mackenzie) =========================
+
 # @author Mackenzie Mann
 # @task A hand-written valid plan for a stop with debris (design worked trace).
 # @lab Learned from Lab 4.1/4.2 - test consistent() on a schedule we know is valid
@@ -206,15 +199,14 @@ def good_plan():
 
 
 # @author Mackenzie Mann
-# @task Lists the IDs (H1..H7) of the rules a plan breaks.
-# @lab Not from a lab - a helper so the tests can check which rule broke
+# @task Lists the IDs (H1 to H7) of the rules a plan breaks.
 # @param plan - list of Steps, params - PitParams
 # @output list like ["H7"]
 def broken_rules(plan, params):
     result = validate_plan(plan, params)
     names = []
     for b in result["broken"]:
-        names.append(b[:2])                                  # "H7", "H3", ...
+        names.append(b[:2])                               
     return names
 
 
@@ -264,10 +256,9 @@ def test_early_checks():
     print("Passed early checks")
 
 
-# ============================== UNCERTAINTY (Mackenzie) =========================
+
 # @author Mackenzie Mann
 # @task Prior gives E = 0.11s; 5 slow of 5 gives p_slow 0.40 and E 0.273s.
-# @lab Not from a lab - checks our own probability math with numbers worked out by hand
 # @param none
 # @output prints Passed
 def test_probabilities():
@@ -298,7 +289,7 @@ def test_T8_best_case_vs_expected():
 
 # @author Mackenzie Mann
 # @task Same seed gives same draws; stuck replans, slow alone does not.
-# @lab Learned from Lab 2 (retry after a failure) and the rubric (fixed seeds give repeatable results)
+# @lab Learned from Lab 2 (retry after a failure)
 # @param none
 # @output prints Passed
 def test_seeded_and_replan_rules():
@@ -332,7 +323,6 @@ def test_memory():
     print("Passed memory")
 
 
-# ============================== COORDINATOR (John) ==============================
 # @author John Wagner
 # @task T7: a 1.5s limit is rejected with the minimum time 2.28s.
 # @lab Learned from Lab 4.2 - when no schedule can work, the agent says so instead of running
@@ -358,7 +348,6 @@ def test_rejections():
 
 # @author John Wagner
 # @task T10: same seed twice gives identical plan, time and wheel outcomes.
-# @lab Learned from the Phase 3 rubric - fixed seeds for reproducibility
 # @param none
 # @output prints Passed
 def test_T10_repeatability():
@@ -403,7 +392,7 @@ def test_memory_changes_assignment():
 # ============================== INTEGRATION (John + Mackenzie) ==================
 # @author John Wagner
 # @task T9: stuck nut -> alert -> replan -> 6.58s total, warning, valid plan.
-# @lab Learned from Lab 4.3 main() - a new percept arrives, the agent replans, and assert checks the new plan
+# @lab Learned from Lab 4.3 
 # @param none
 # @output prints Passed
 def test_T9_stuck_nut_replan():
@@ -423,7 +412,6 @@ def test_T9_stuck_nut_replan():
 
 # @author John Wagner
 # @task S1, S2, S4 and S5 give the design's best-case times.
-# @lab Not from a lab - checks our scenarios match the numbers in our design
 # @param none
 # @output prints Passed
 def test_scenario_results():
@@ -451,7 +439,6 @@ def test_100_random_stops_are_safe():
 
 # @author Jessamine Magalona, Mackenzie Mann, John Wagner
 # @task Runs all 22 tests.
-# @lab Learned from the labs' main() - one function that runs everything in order
 # @param none
 # @output prints All 22 tests passed
 def test_all():
@@ -480,7 +467,6 @@ def test_all():
     print("All 22 tests passed")
 
 
-# Like the labs' main(): this part only runs when you press Run on this file.
 if __name__ == "__main__":
     test_all()
 
