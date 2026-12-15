@@ -1,18 +1,70 @@
 package edu.f1;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+
+/*
+ * F1 Pit Wall - the user interface for the F1 Pit Stop Agent.
+ *
+ * The window is written in Java (JavaFX), but the agent itself is in Python.
+ * When RUN PIT STOP is clicked, this window starts the Python file
+ * src/run_from_ui.py with the dropdown choices, reads everything it prints,
+ * and puts each part into the right panel. So the window always shows the
+ * real results from the same Pit Organizer that main.py uses.
+ */
 public class Main extends Application {
 
+    // Status panels - filled in with the agent's real results after each run
+    private Label carInfo;
+    private Label crewInfo;
+    private Label agentInfo;
+
+    // Where the comparison table, the plan and the decision trace are shown
+    private TextArea output;
+
+    // The dropdowns
+    private ComboBox<String> scenarioBox;
+    private ComboBox<String> algorithmBox;
+    private ComboBox<String> modeBox;
+    private ComboBox<String> eventBox;
+
+    private Button runButton;
+
+    // Text shown before anything has been run (and after RESET)
+    private static final String CAR_START =
+        "Weather: -\n" + "Pit Lane: -\n" + "Debris: -\n" + "Brakes: -";
+    private static final String CREW_START =
+        "Ready Members: -\n" + "Tire Compound: -\n" + "Tires in Stock: -";
+    private static final String AGENT_START =
+        "Coordinator: Waiting\n" +
+        "Search: Ready\n" +
+        "Planner: Ready\n" +
+        "Constraint Checker: Ready\n" +
+        "Uncertainty Handler: Ready";
+    private static final String OUTPUT_START =
+        "Choose a scenario, algorithm, cost mode and event, then click RUN PIT STOP.";
+
+    // @author John Wagner
+    // @task Builds the window: title, dropdowns, the three status panels, buttons and results box
+    // @param stage - the window JavaFX gives us
+    // @output None
     @Override
     public void start(Stage stage) {
 
@@ -34,57 +86,73 @@ public class Main extends Application {
             "-fx-font-size: 12px;"
         );
 
+        // Dropdowns - the inputs the agent is run with
+        scenarioBox = new ComboBox<String>();
+        scenarioBox.getItems().addAll(
+            "S1 - Baseline",
+            "S2 - Debris",
+            "S3 - 1.5s limit (impossible)",
+            "S4 - Rain",
+            "S5 - Lane traffic",
+            "S6 - Stuck nut",
+            "S7 - Three crew",
+            "S8 - Memory",
+            "S9 - No intermediates"
+        );
+        scenarioBox.setValue("S1 - Baseline");
+
+        algorithmBox = new ComboBox<String>();
+        algorithmBox.getItems().addAll("A*", "UCS");
+        algorithmBox.setValue("A*");
+
+        modeBox = new ComboBox<String>();
+        modeBox.getItems().addAll("E - Expected cost", "B - Best case");
+        modeBox.setValue("E - Expected cost");
+
+        eventBox = new ComboBox<String>();
+        eventBox.getItems().addAll(
+            "Scenario default",
+            "Random",
+            "Stuck nut FR",
+            "Slow wheel RL",
+            "All normal"
+        );
+        eventBox.setValue("Scenario default");
+
+        HBox choices = new HBox(20);
+        choices.getChildren().addAll(
+            createChoice("SCENARIO", scenarioBox),
+            createChoice("ALGORITHM", algorithmBox),
+            createChoice("COST MODE", modeBox),
+            createChoice("EVENT", eventBox)
+        );
+        choices.setAlignment(Pos.CENTER);
+
         // Vehicle information
         Label carStatus = new Label("CAR STATUS");
-        Label carInfo = new Label(
-            "Weather: Dry\n" +
-            "Pit Lane: Clear\n" +
-            "Debris: None\n" +
-            "Brakes: Normal"
-        );
+        carInfo = new Label(CAR_START);
 
         // Crew information
         Label crewStatus = new Label("CREW STATUS");
-        Label crewInfo = new Label(
-            "Ready Members: 6 / 6\n" +
-            "Tire Compound: Medium\n" +
-            "Tires in Stock: Yes"
-        );
+        crewInfo = new Label(CREW_START);
 
         // Agent information
         Label agentStatus = new Label("AGENT STATUS");
-        Label agentInfo = new Label(
-            "Coordinator: Waiting\n" +
-            "Search: Ready\n" +
-            "Planner: Ready\n" +
-            "Constraint Checker: Ready\n" +
-            "Uncertainty Handler: Ready"
-        );
+        agentInfo = new Label(AGENT_START);
 
-        // Run button
-        Button runButton = new Button("RUN PIT STOP");
+        // Run button - runs the real agent in Python
+        runButton = new Button("RUN PIT STOP");
 
-        runButton.setOnAction(event -> {
-            agentInfo.setText(
-                "Coordinator: Processing Request\n" +
-                "Search: Running\n" +
-                "Planner: Waiting\n" +
-                "Constraint Checker: Waiting\n" +
-                "Uncertainty Handler: Waiting"
-            );
-        });
+        runButton.setOnAction(event -> runPitStop());
 
         // Reset button
         Button resetButton = new Button("RESET");
 
         resetButton.setOnAction(event -> {
-            agentInfo.setText(
-                "Coordinator: Waiting\n" +
-                "Search: Ready\n" +
-                "Planner: Ready\n" +
-                "Constraint Checker: Ready\n" +
-                "Uncertainty Handler: Ready"
-            );
+            carInfo.setText(CAR_START);
+            crewInfo.setText(CREW_START);
+            agentInfo.setText(AGENT_START);
+            output.setText(OUTPUT_START);
         });
 
         // Information panels
@@ -108,8 +176,20 @@ public class Main extends Application {
 
         buttons.setAlignment(Pos.CENTER);
 
+        // Output box - comparison table, plan, what happened, and the decision trace
+        output = new TextArea(OUTPUT_START);
+        output.setEditable(false);
+        output.setWrapText(false);
+        output.setStyle(
+            "-fx-control-inner-background: #292d36;" +
+            "-fx-text-fill: white;" +
+            "-fx-font-family: 'monospace';" +
+            "-fx-font-size: 12px;"
+        );
+        VBox.setVgrow(output, Priority.ALWAYS);
+
         // Main layout
-        VBox mainLayout = new VBox(30);
+        VBox mainLayout = new VBox(20);
 
         mainLayout.setPadding(new Insets(30));
 
@@ -118,8 +198,10 @@ public class Main extends Application {
         mainLayout.getChildren().addAll(
             title,
             subtitle,
+            choices,
             panels,
-            buttons
+            buttons,
+            output
         );
 
         mainLayout.setStyle(
@@ -127,7 +209,7 @@ public class Main extends Application {
         );
 
         // Create scene
-        Scene scene = new Scene(mainLayout, 1000, 600);
+        Scene scene = new Scene(mainLayout, 1200, 850);
 
         // Display application
         stage.setTitle("F1 Pit Stop Agent");
@@ -137,7 +219,196 @@ public class Main extends Application {
         stage.show();
     }
 
-    // Creates an information panel
+    // @author John Wagner
+    // @task Reads the dropdowns and runs the agent in the background so the window doesn't freeze
+    // @lab Learned from Lab 2 - the top layer sends a command down and waits for the report
+    // @param none
+    // @output None
+    private void runPitStop() {
+
+        // Turn the dropdown text into the words the Python file expects
+        String scenario = scenarioBox.getValue().split(" ")[0];      // "S6 - Stuck nut" -> "S6"
+        String algorithm = algorithmBox.getValue().equals("UCS") ? "ucs" : "astar";
+        String mode = modeBox.getValue().substring(0, 1);            // "E" or "B"
+        String event = eventCode(eventBox.getValue());
+
+        // Show that it's working (the agent takes a second or two)
+        agentInfo.setText(
+            "Coordinator: Processing Request\n" +
+            "Search: Running\n" +
+            "Planner: Waiting\n" +
+            "Constraint Checker: Waiting\n" +
+            "Uncertainty Handler: Waiting"
+        );
+        output.setText("Running " + scenario + " ...");
+        runButton.setDisable(true);
+
+        // Run Python in the background so the window doesn't freeze,
+        // then put the results on screen (JavaFX must update on its own thread)
+        Thread worker = new Thread(() -> {
+            String result = runAgent(scenario, algorithm, mode, event);
+            Platform.runLater(() -> {
+                showResult(result);
+                runButton.setDisable(false);
+            });
+        });
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    // @author John Wagner
+    // @task Puts each part of the agent's output into its panel and the results box
+    // @param result - everything the Python agent printed
+    // @output None
+    private void showResult(String result) {
+
+        // If the markers are missing, Python didn't run properly - show the message
+        if (!result.contains("#REPORT")) {
+            agentInfo.setText("Coordinator: Error\n(see the message below)");
+            output.setText(result);
+            return;
+        }
+
+        carInfo.setText(section(result, "CAR"));
+        crewInfo.setText(section(result, "CREW"));
+        agentInfo.setText(section(result, "AGENT"));
+        output.setText(
+            "UCS vs A* on this stop\n" +
+            section(result, "COMPARE") + "\n\n" +
+            section(result, "REPORT") + "\n\n" +
+            section(result, "TRACE")
+        );
+    }
+
+    // @author John Wagner
+    // @task Turns the event dropdown text into the word the Python file expects
+    // @param choice - the dropdown text
+    // @output "default", "random", "stuck_FR", "slow_RL" or "normal"
+    static String eventCode(String choice) {
+        if (choice.equals("Random")) {
+            return "random";
+        }
+        if (choice.equals("Stuck nut FR")) {
+            return "stuck_FR";
+        }
+        if (choice.equals("Slow wheel RL")) {
+            return "slow_RL";
+        }
+        if (choice.equals("All normal")) {
+            return "normal";
+        }
+        return "default";
+    }
+
+    // @author John Wagner
+    // @task Starts the Python agent (src/run_from_ui.py) with the choices and returns what it printed
+    // @param scenario - e.g. "S6", algorithm - "astar" or "ucs", mode - "E" or "B", event - event code
+    // @output everything Python printed, as text
+    static String runAgent(String scenario, String algorithm, String mode, String event) {
+
+        File root = findProjectRoot();
+        if (root == null) {
+            return "Could not find src/run_from_ui.py.\n" +
+                   "Run the window from the project folder (the one that holds src/ and results/).";
+        }
+
+        // Windows calls Python "python"; Mac and Linux call it "python3"
+        String python = "python3";
+        if (System.getProperty("os.name").toLowerCase().startsWith("windows")) {
+            python = "python";
+        }
+
+        List<String> command = new ArrayList<String>();
+        command.add(python);
+        command.add("src" + File.separator + "run_from_ui.py");
+        command.add(scenario);
+        command.add(algorithm);
+        command.add(mode);
+        command.add(event);
+
+        StringBuilder text = new StringBuilder();
+        try {
+            ProcessBuilder builder = new ProcessBuilder(command);
+            builder.directory(root);
+            builder.redirectErrorStream(true);      // show Python errors too
+            Process process = builder.start();
+
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(process.getInputStream())
+            );
+            String line = reader.readLine();
+            while (line != null) {
+                text.append(line).append("\n");
+                line = reader.readLine();
+            }
+            reader.close();
+            process.waitFor();
+        } catch (Exception e) {
+            return "Could not start Python (" + e.getMessage() + ").\n" +
+                   "Make sure Python 3 is installed and '" + python + "' works in a terminal.";
+        }
+        return text.toString();
+    }
+
+    // @author John Wagner
+    // @task Finds the project folder (the one with src/run_from_ui.py in it), starting where the program was run from and going up a few folders
+    // @param none
+    // @output the project folder, or null if it can't be found
+    static File findProjectRoot() {
+        File dir = new File(System.getProperty("user.dir")).getAbsoluteFile();
+        for (int i = 0; i < 5 && dir != null; i++) {
+            if (new File(dir, "src" + File.separator + "run_from_ui.py").exists()) {
+                return dir;
+            }
+            dir = dir.getParentFile();
+        }
+        return null;
+    }
+
+    // @author John Wagner
+    // @task Returns the lines between "#NAME" and the next marker line
+    // @param text - the agent's output, name - section name like "CAR"
+    // @output that section's text
+    static String section(String text, String name) {
+        StringBuilder part = new StringBuilder();
+        boolean inside = false;
+        for (String line : text.split("\n")) {
+            if (line.equals("#CAR") || line.equals("#CREW") || line.equals("#AGENT") ||
+                line.equals("#COMPARE") || line.equals("#REPORT") || line.equals("#TRACE")) {
+                inside = line.equals("#" + name);
+                continue;
+            }
+            if (inside) {
+                part.append(line).append("\n");
+            }
+        }
+        return part.toString().trim();
+    }
+
+    // @author John Wagner
+    // @task Creates a labelled dropdown
+    // @param heading - label text, box - the dropdown
+    // @output a VBox with the label above the dropdown
+    private VBox createChoice(String heading, ComboBox<String> box) {
+
+        Label label = new Label(heading);
+        label.setStyle(
+            "-fx-text-fill: lightgray;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        box.setPrefWidth(220);
+
+        VBox choice = new VBox(5);
+        choice.getChildren().addAll(label, box);
+        return choice;
+    }
+
+    // @author John Wagner
+    // @task Creates an information panel
+    // @param heading - panel title, information - panel text
+    // @output the panel
     private VBox createPanel(Label heading, Label information) {
 
         heading.setStyle(
@@ -150,14 +421,15 @@ public class Main extends Application {
             "-fx-text-fill: lightgray;" +
             "-fx-font-size: 14px;"
         );
+        information.setWrapText(true);
 
         VBox panel = new VBox(15);
 
         panel.setPadding(new Insets(20));
 
-        panel.setPrefWidth(280);
+        panel.setPrefWidth(340);
 
-        panel.setPrefHeight(250);
+        panel.setPrefHeight(230);
 
         panel.setAlignment(Pos.TOP_LEFT);
 
@@ -174,9 +446,14 @@ public class Main extends Application {
         return panel;
     }
 
+    // @author John Wagner
+    // @task Starts the JavaFX window
+    // @param args - command-line words (not used)
+    // @output None
     public static void main(String[] args) {
 
         launch(args);
 
     }
 }
+
