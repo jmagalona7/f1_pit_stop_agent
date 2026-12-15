@@ -1,6 +1,6 @@
-''' Uncertainty - what can go wrong during a wheel change, how likely it is and what the agent
-                   remembers about each crew member.
-                - Assumptions for the wheel changes - normal, stuck, slow
+''' Uncertainty 
+        - what can go wrong during a wheel change, how likely it is and what the agent remembers about each crew member.
+        - Assumptions for the wheel changes - normal, stuck, slow
     Memory counts each crew member's past results. The more often someone has been slow, the higher
     the chance of being slow next time.
 '''
