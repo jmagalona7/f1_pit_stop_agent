@@ -5,16 +5,13 @@
     - PitState : What changes during a stop (this is what the search moves between)
     - PitParams : What does not change during search, static inputs of one stop
 
-    Think of PitState as one "snapshot" of the pit stop, and PitParams as the
-    facts about this particular stop that stay the same the whole time
-    (crew speeds, weather, debris, tires in stock, the time limit...).
+    one snapshot of the pit stop. 
 '''
 
 import random
 
-# ---- Fixed numbers from the design (all times in seconds) --------------------
-# These are the costs of the actions. Keeping them up here means if we want to
-# change a time, we only change it in one place.
+# Fixed numbers from the design 
+# These are the costs of the actions. Keeping them up here means if we want to change a time, we only change it in one place.
 WHEELS = ("FL", "FR", "RL", "RR")   # front-left, front-right, rear-left, rear-right
 BASE_WHEEL_TIME = 0.4               # wheel change time for a member with speed factor 1.0
 APPROACH_TIME = 1.0                 # approach_and_stop
@@ -23,12 +20,8 @@ RAISE_TIME = 0.3                    # raise_car
 RELEASE_TIME = 0.3                  # lower_car_and_release
 
 
+''' One search node '''
 class PitState(object):
-    """One search node.
-
-    wheels_done is a tuple of 4 entries (FL, FR, RL, RR): None, or the id of the
-    member who changed that wheel. elapsed is the time since pit-lane entry.
-    """
 
     # @author Jessamine Magalona
     # @task Creates one search node: one moment of the pit stop (design: State-Space Model).
@@ -80,8 +73,7 @@ class PitState(object):
         return hash(self.key())
 
     # @author Jessamine Magalona
-    # @task Short text form of a state, used when AIPython prints a path.
-    # @lab Learned from AIPython - classes give a __repr__ so printing them is readable
+    # @task Short text form of a state
     # @param none
     # @output string
     def __repr__(self):
@@ -90,9 +82,8 @@ class PitState(object):
 
 
 # @author Jessamine Magalona
-# @task Makes a copy of a state so an action can change the copy and leave the
-#       original alone (like stripsForwardPlanner's effect()).
-# @lab Learned from AIPython stripsForwardPlanner - an action makes a NEW state instead of changing the old one
+# @task Makes a copy of a state so an action can change the copy and leave the original alone
+# @lab Learned from AIPython stripsForwardPlanner - an action makes a new state instead of changing the old one
 # @param s - the PitState to copy
 # @output a new PitState with the same values
 def copy_state(s):
@@ -101,12 +92,11 @@ def copy_state(s):
                     s.released, s.lane_clear, s.elapsed)
 
 
+''' Static inputs for one stop (they are not part of the search state). ''' 
 class PitParams(object):
-    """Static inputs for one stop (they are not part of the search state)."""
 
     # @author Jessamine Magalona
     # @task Stores the static inputs of one stop (not part of the search state).
-    # @lab Not from a lab - our own pit-stop inputs from the design, stored like the dictionaries of facts in Lab 4.2/4.3
     # @param speed_factors - {member: factor 0.8..1.4}, lower = faster, ready - ids of the ready crew members, debris_present - True if there is debris in the box, lane_free_at - time (s) the pit lane clears, rain - True if the track is wet, tires - {compound: sets in stock}, speed - km/h at the speed line, speed_limit - pit-lane limit in km/h, brake_temps - deg C for each wheel, max_time - requested stationary-time limit (s), or None
     # @output None
     def __init__(self, speed_factors, ready=(0, 1, 2, 3, 4, 5), debris_present=False,
@@ -130,7 +120,6 @@ class PitParams(object):
 
 # @author Jessamine Magalona
 # @task Copies a PitParams so the UI can change inputs without changing the scenario.
-# @lab Not from a lab - same copy idea as copy_state above
 # @param p - the PitParams to copy
 # @output a new PitParams with the same values
 def copy_params(p):
@@ -169,7 +158,6 @@ def members_used(state):
 
 # @author Jessamine Magalona
 # @task Counts the wheels still to be changed.
-# @lab Not from a lab - a small helper for the A* heuristic
 # @param state - a PitState
 # @output number of wheels left (0 to 4)
 def wheels_left(state):
@@ -178,8 +166,7 @@ def wheels_left(state):
 
 
 # @author Jessamine Magalona
-# @task Draws random crew speed factors (0.8 to 1.4) with a FIXED seed so runs repeat.
-# @lab Learned from the Phase 3 rubric (fixed seeds for reproducibility) - same random.Random(seed) idea AIPython uses
+# @task Draws random crew speed factors (0.8 to 1.4) with a fixed seed so runs repeat.
 # @param seed - random seed, n - number of crew members
 # @output {member: speed factor}
 def make_crew(seed=42, n=6):
