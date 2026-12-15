@@ -33,6 +33,9 @@ To open the window/UI (the unzipped JAVAFX should be in the same place as your p
 
 '''
 javac --module-path PATH/javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -d out src/Main.java
+'''
+
+'''
 java --module-path PATH/javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -cp out edu.f1.Main
 '''
 
