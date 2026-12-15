@@ -1,15 +1,10 @@
-''' Connects the Java window (Main.java) to the agent.
+''' Connects the Java window to the agent.
 
     When you click "RUN PIT STOP" in the Java window, it starts this file with the
-    choices from the dropdowns, for example:
+    choices from the dropdowns.
 
-        python3 src/run_from_ui.py S6 astar E default
-
-    This file runs the Pit Organizer (the same one main.py uses) and prints the
-    results. Each part starts with a marker line (#CAR, #CREW, #AGENT, #COMPARE,
-    #REPORT, #TRACE) so the Java window knows which box to put each part in.
-
-    You can also press Run on this file by itself - it runs S1 with A* in mode E.
+    This file runs the Pit Organizer, the same one that the main.py uses and prints the results. 
+    
 '''
 
 import sys
@@ -18,7 +13,7 @@ from scenarios import SCENARIO_IDS, ALL_NORMAL, STUCK_FR, load_scenario
 from pit_organizer import PitOrganizer, compare_algorithms
 from reporter import explain, trace_text, metrics_table
 
-# What each "Event" dropdown choice means for the four wheels.
+# what each Event dropdown choice means for the four wheels.
 # "default" keeps the scenario's own events (like the stuck nut in S6).
 EVENTS = {
     "default": None,
@@ -30,10 +25,8 @@ EVENTS = {
 
 
 # @author Mackenzie Mann
-# @task Reads the choices the Java window sent (scenario, algorithm, mode, event),
-#       using the defaults for anything missing or not recognised.
-# @lab Not from a lab - sys.argv is the list of words typed after the file name
-# @param args - the list of words after the file name (sys.argv[1:])
+# @task Reads the choices the Java window sent (scenario, algorithm, mode, event), using the defaults for anything missing or not recognised.
+# @param args - the list of words after the file name
 # @output (scenario id, algorithm, mode, event)
 def read_choices(args):
     # Defaults: the baseline stop, A*, expected cost, the scenario's own events.
@@ -158,7 +151,7 @@ def agent_status(result, algorithim):
 # @author Mackenzie Mann
 # @task Runs one stop with the window's choices and prints every section for the window.
 # @lab Learned from Lab 4.2 run_scenario() - load a case, run it, print the results
-# @param none (reads sys.argv)
+# @param none
 # @output prints the sections
 def main():
     sid, algorithim, mode, event = read_choices(sys.argv[1:])
@@ -191,6 +184,6 @@ def main():
     print(trace_text(result))
 
 
-# Like the labs' main(): this part only runs when this file is run directly.
+
 if __name__ == "__main__":
     main()
