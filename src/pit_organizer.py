@@ -19,24 +19,22 @@ from uncertainty import wheel_costs, member_probs, expected_plan_delay, choose, 
 from middle_agents import TireSupplyAgent, CarApproachAgent, HazardAgent, CrewTaskAgent
 from pit_executor import SafetyMonitor
 
-# Most times we'll replan in one stop before giving up (stops an endless loop).
+# most times we will replan in one stop before giving up (stops an endless loop)
 MAX_REPLANS = 4
 
-# ----- copied from AIPython: display.py (Poole & Mackworth, aipython.org) -----
-# Prints a message only when its level is at or below max_display_level.
-# AIPython's version can take many arguments; we only ever pass one message.
+# copied from AIPython
+# prints a message only when its level is at or below max_display_level.
 class Displayable(object):
     max_display_level = 1
 
     # @author AIPython (display.py)
     # @task Prints the message if the level is allowed
-    # @lab Got from AIPython display.py - the Displayable class every AIPython searcher and agent uses
     # @param level - how detailed the message is, message - the text to print
     # @output None
     def display(self, level, message):
         if level <= self.max_display_level:
             print(message)
-# ----- end of copied AIPython code -----
+           
 
 '''decision log - one row per call/decision'''
 class Trace(Displayable):
@@ -46,7 +44,6 @@ class Trace(Displayable):
 
     # @author John Wagner
     # @task Creates an empty decision log
-    # @lab Not from a lab - our own decision log, built on AIPython's Displayable
     # @param none
     # @output None
     def __init__(self):
@@ -382,11 +379,4 @@ def compare_algorithms(params, memory, mode="B"):
             valid = validate_plan(plan, params)["valid"] and simulate(plan, params)["ok"]
         rows.append({"algo": algorithim, "found": res["found"], "cost": res["cost"], "expanded": res["expanded"], "runtime_ms": res["runtime_ms"], "valid": valid})
     return rows
-
-
-
-
-
-
-
 
