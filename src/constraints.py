@@ -66,14 +66,15 @@ def validate_plan(plan, params):
         h3_ok = True
         # if any of FL, FR, RL, RR is missing from the wheel changes - it fails the rule 
         for w in WHEELS:
-            if w not in wheels:
-                  h3_ok = False 
-            #every change must come before the release - a bigger index means it occurs later 
-            for i in range(len(plan)):
-                  if plan[i].action == "change_wheel" and i > release:
-                        h3_ok = False
-            if not h3_ok:
-                  broken.append("H3 all four wheels done before release")
+              if w not in wheels:
+                    h3_ok = False 
+        #every change must come before the release - a bigger index means it occurs later 
+        for i in range(len(plan)):
+              if plan[i].action == "change_wheel" and i > i_release:
+                    h3_ok = False
+                    
+        if not h3_ok:
+              broken.append("H3 all four wheels done before release")
 
     # Hard Constraint 4 - no release before the lane is clear
     if i_release is None or plan[i_release].start < params.lane_free_at:
