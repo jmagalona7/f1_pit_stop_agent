@@ -389,7 +389,6 @@ def test_memory_changes_assignment():
     print("Passed memory changes assignment")
 
 
-# ============================== INTEGRATION (John + Mackenzie) ==================
 # @author John Wagner
 # @task T9: stuck nut -> alert -> replan -> 6.58s total, warning, valid plan.
 # @lab Learned from Lab 4.3 
