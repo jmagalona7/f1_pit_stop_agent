@@ -63,11 +63,11 @@ def validate_plan(plan, params):
     if i_release is None:
         broken.append("H3 all four wheels done before release")
     else:
-        h3_clear = True
+        h3_ok = True
         # if any of FL, FR, RL, RR is missing from the wheel changes - it fails the rule 
         for w in WHEELS:
             if w not in wheels:
-                  h3_clear = False 
+                  h3_ok = False 
             #every change must come before the release - a bigger index means it occurs later 
             for i in range(len(plan)):
                   if plan[i].action == "change_wheel" and i > release:
