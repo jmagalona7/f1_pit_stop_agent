@@ -53,7 +53,6 @@ def run(sid, algo="astar", mode="E"):
 
 # @author Jessamine Magalona
 # @task T1: dry, no debris: total 3.28s (2.28s stationary) with members 0-3.
-# @lab Learned from Lab 3B - lowest-cost search must find the cheapest path, checked with assert
 # @param none
 # @output prints Passed
 def test_T1_baseline():
@@ -68,7 +67,6 @@ def test_T1_baseline():
 
 # @author Jessamine Magalona
 # @task Design worked trace: debris gives 8 actions, 4.08s, clear_debris before raise_car.
-# @lab Learned from Lab 4.1 - an ordering rule (one thing must happen before another)
 # @param none
 # @output prints Passed
 def test_worked_trace_with_debris():
@@ -87,7 +85,6 @@ def test_worked_trace_with_debris():
 
 # @author Jessamine Magalona
 # @task T2: member 2 slowed to 1.4, so members 0,1,3,4 are used, 2.36s stationary.
-# @lab Learned from Lab 3B - change one edge cost and the cheapest path changes
 # @param none
 # @output prints Passed
 def test_T2_alternative_plan():
@@ -148,7 +145,6 @@ def test_no_path_with_three_crew():
 
 # @author Jessamine Magalona
 # @task h(start) = 4 x 0.36 + 0.3 = 1.74, below the true cost 4.08 (admissible).
-# @lab Learned from Lab 3C - an admissible heuristic is never more than the real cost
 # @param none
 # @output prints Passed
 def test_heuristic_at_start():
@@ -184,7 +180,6 @@ def test_simulator():
 
 # @author Mackenzie Mann
 # @task A hand-written valid plan for a stop with debris (design worked trace).
-# @lab Learned from Lab 4.1/4.2 - test consistent() on a schedule we know is valid
 # @param none
 # @output list of Steps
 def good_plan():
@@ -234,7 +229,6 @@ def test_T3_to_T6_violations():
 
 # @author Mackenzie Mann
 # @task H1 speed, H5 crew and H6 wet tires are caught before any search.
-# @lab Learned from Lab 4.2 - an impossible case should be caught and reported, not scheduled
 # @param none
 # @output prints Passed
 def test_early_checks():
@@ -273,7 +267,6 @@ def test_probabilities():
 
 # @author Mackenzie Mann
 # @task T8: best case picks X (0.36s), expected cost picks Y (0.55 vs 0.665s).
-# @lab Learned from Lab 4.2 next_patient() - picking the smallest value can change depending on what you compare
 # @param none
 # @output prints Passed
 def test_T8_best_case_vs_expected():
@@ -289,7 +282,6 @@ def test_T8_best_case_vs_expected():
 
 # @author Mackenzie Mann
 # @task Same seed gives same draws; stuck replans, slow alone does not.
-# @lab Learned from Lab 2 (retry after a failure)
 # @param none
 # @output prints Passed
 def test_seeded_and_replan_rules():
@@ -310,7 +302,6 @@ def test_seeded_and_replan_rules():
 
 # @author Mackenzie Mann
 # @task Memory counts outcomes and recent uses.
-# @lab Learned from Lab 2 - the top layer's memory counts what happened
 # @param none
 # @output prints Passed
 def test_memory():
@@ -325,7 +316,6 @@ def test_memory():
 
 # @author John Wagner
 # @task T7: a 1.5s limit is rejected with the minimum time 2.28s.
-# @lab Learned from Lab 4.2 - when no schedule can work, the agent says so instead of running
 # @param none
 # @output prints Passed
 def test_T7_impossible_request():
@@ -361,7 +351,6 @@ def test_T10_repeatability():
 
 # @author John Wagner
 # @task The trace shows every layer in the Coordinator Policy's order.
-# @lab Learned from Lab 2 - the top layer calls the layers below it in a set order
 # @param none
 # @output prints Passed
 def test_delegation_order():
@@ -380,7 +369,6 @@ def test_delegation_order():
 
 # @author John Wagner
 # @task S8: best case uses unreliable member 0; expected cost does not.
-# @lab Learned from Lab 2 - memory of past failures changes what the top layer does next
 # @param none
 # @output prints Passed
 def test_memory_changes_assignment():
@@ -423,7 +411,6 @@ def test_scenario_results():
 
 # @author John Wagner
 # @task No plan returned for 100 random stops breaks a hard constraint.
-# @lab Learned from Lab 3C's experiments (try many problems) and Lab 4.3 (assert the plan never uses a closed road)
 # @param none
 # @output prints Passed
 def test_100_random_stops_are_safe():
