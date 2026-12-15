@@ -21,7 +21,7 @@ K = 10
 class Memory(object):
 
     # @author Mackenzie Mann
-    # @task Creates the memory, optionally filled with a scenario's past results.
+    # @task Creates the memory filled with a scenario's past results.
     # @lab Learned from Lab 2 - the AdaptiveTopLayer keeps a dictionary of past failures as its memory
     # @param history - {member: {"normal": n, "slow": n, "stuck": n}} or None
     # @output None
