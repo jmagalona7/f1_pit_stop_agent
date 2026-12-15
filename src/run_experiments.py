@@ -9,8 +9,7 @@ from pit_organizer import PitOrganizer, compare_algorithms
 from scenarios import SCENARIO_IDS, load_scenario, random_stops
 from uncertainty import Memory
 
-# Where the results are saved. This path works when you run the file from the
-# project's root folder (the one that holds src/ and results/), as the README says.
+# Where the results are saved. 
 RESULTS_FILE = "results/results.txt"
 
 
@@ -35,7 +34,7 @@ def measure(params, memory):
 
 # @author John Wagner
 # @task Experiment 1: UCS vs A* on every scenario, plus what the agent decided.
-# @lab Learned from Lab 3A comparison_table() - one row per problem and algorithm, in the rubric's table format
+# @lab Learned from Lab 3A comparison_table() - one row per problem and algorithm, rubrics table format
 # @param none
 # @output list of text lines for the results file
 def scenario_table():
@@ -89,7 +88,6 @@ def random_table():
 # @author John Wagner
 # @task Experiment 3: runs scenario S2 100 times with random wheel results
 #       and compares the expected time with what really happened.
-# @lab Not from a lab - our own uncertainty experiment from the design (uses fixed seeds 0 to 99)
 # @param none
 # @output list of text lines for the results file
 def uncertainty_table():
@@ -118,7 +116,7 @@ def uncertainty_table():
             f"Slow wheels: {slow} of 400, stuck wheels: {stuck} of 400, replans: {replans}"]
 
 
-# Like the labs' main(): this part only runs when you press Run on this file.
+
 if __name__ == "__main__":
     print("Running experiments ...")
     # Put the three tables together with a blank line between them.
