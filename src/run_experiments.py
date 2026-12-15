@@ -11,6 +11,10 @@ from uncertainty import Memory
 
 # Where the results are saved. 
 RESULTS_FILE = "results/results.txt"
+#Short name for each scenario, printed next to the id 
+SHORT_NAMES = {"S1" : "Baseline", "S2" : "Debris", "S3" : "1.5s limit", "S4" : "Rain",
+               "S5" : "Lane traffic", "S6" : "Stuck nut", "S7" : "Three Crew", "S8" : "Memory",
+               "S9" : "No intermediates"}
 
 
 # @author John Wagner
@@ -53,7 +57,7 @@ def scenario_table():
         # changed the memory), then time both searches.
         request, params, events, memory, name, expected = load_scenario(sid)   # fresh memory
         for row in measure(params, memory):
-            lines.append(f"{sid} | {row['algo'].upper()} | {row['found']} | {row['cost']} | "
+            lines.append(f"{sid} {SHORT_NAMES[sid]} | {row['algo'].upper()} | {row['found']} | {row['cost']} | "
                          f"{row['expanded']} | {row['runtime_ms']} | {row['valid']} | {decision}")
     return lines
 
