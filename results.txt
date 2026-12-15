@@ -1,0 +1,30 @@
+1. UCS vs A* on every scenario
+Case | Algorithm | Found? | Total cost (s) | States explored | Runtime (ms) | Valid? | Agent decision
+S1 | UCS | True | 3.28 | 1024 | 13.419 | True | GO, 2.28s stationary, 0 replans
+S1 | ASTAR | True | 3.28 | 245 | 6.225 | True | GO, 2.28s stationary, 0 replans
+S2 | UCS | True | 4.08 | 1025 | 13.074 | True | GO, 3.08s stationary, 0 replans
+S2 | ASTAR | True | 4.08 | 246 | 6.0 | True | GO, 3.08s stationary, 0 replans
+S3 | UCS | True | 3.28 | 1024 | 12.958 | True | NO-GO: The 1.5s limit cannot be met
+S3 | ASTAR | True | 3.28 | 245 | 6.062 | True | NO-GO: The 1.5s limit cannot be met
+S4 | UCS | True | 3.28 | 1024 | 13.164 | True | GO, 2.28s stationary, 0 replans
+S4 | ASTAR | True | 3.28 | 245 | 6.022 | True | GO, 2.28s stationary, 0 replans
+S5 | UCS | True | 3.8 | 1408 | 15.305 | True | GO, 2.8s stationary, 0 replans
+S5 | ASTAR | True | 3.8 | 1049 | 16.766 | True | GO, 2.8s stationary, 0 replans
+S6 | UCS | True | 4.08 | 1025 | 13.437 | True | GO, 5.58s stationary, 1 replans
+S6 | ASTAR | True | 4.08 | 246 | 6.35 | True | GO, 5.58s stationary, 1 replans
+S7 | UCS | False | None | 75 | 0.619 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
+S7 | ASTAR | False | None | 75 | 0.662 | False | NO-GO: H5 needs 4 ready crew members, only 3 ready
+S8 | UCS | True | 3.28 | 1024 | 13.413 | True | GO, 2.44s stationary, 0 replans
+S8 | ASTAR | True | 3.28 | 245 | 6.286 | True | GO, 2.44s stationary, 0 replans
+S9 | UCS | True | 3.28 | 1024 | 13.51 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
+S9 | ASTAR | True | 3.28 | 245 | 6.198 | False | NO-GO: H6 wet track needs intermediates in stock; H6 no full set of intermediate tires in stock
+
+2. UCS vs A* on 50 random stops (seed 42)
+Same total cost found: 50 of 50 stops
+Average states explored: UCS 1119.0, A* 435.6
+Every plan valid: True
+
+3. Uncertainty: scenario S2 run 100 times
+Planned (expected) stationary time: 3.52s
+Real average stationary time: 3.537s (worst 6.78s)
+Slow wheels: 47 of 400, stuck wheels: 7 of 400, replans: 7
