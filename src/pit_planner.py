@@ -9,7 +9,7 @@
 
 from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME)
 
-# ----- copied from AIPython: stripsProblem.py (Poole & Mackworth, aipython.org) -----
+# Copied from AIPython
 # One STRIPS action: what must be true first (preconds), what it changes (effects)
 # and what it costs.
 class Strips(object):
@@ -32,7 +32,7 @@ class Strips(object):
     # @output string
     def __repr__(self):
         return self.name
-# ----- end of copied AIPython code -----
+        
 
 
 ''' One step of a plan - an action with its start and end time'''
