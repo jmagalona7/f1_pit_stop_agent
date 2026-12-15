@@ -111,7 +111,6 @@ def path_to_plan(path):
 # @author Jessamine Magalona
 # @task Recalculates step times with best-case durations (removes the expected-cost padding)
 #       and puts a hold only where the lane is still blocked at release (H4).
-# @lab Not from a lab - our own fix so expected-cost plans show real times
 # @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
 # @output re-timed list of Steps
 def retime(plan, params, state=None):
