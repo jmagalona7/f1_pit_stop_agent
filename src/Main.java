@@ -25,7 +25,7 @@ import java.util.List;
  * The window is written in JavaFX, but the agent itself is in Python.
  * When RUN PIT STOP is clicked, this window starts the Python file src/run_from_ui.py with the dropdown choices, it will read everything it prints,
  * and then it will put information into the different panels on the screen.
- * The window always shows the same results from the same Pit Organizer that main.py uses (which is the output ran in the terminal.
+ * The window always shows the same results from the same Pit Organizer that main.py uses (which is the output ran in the terminal).
  */
 public class Main extends Application {
 
@@ -138,7 +138,7 @@ public class Main extends Application {
         Label agentStatus = new Label("AGENT STATUS");
         agentInfo = new Label(AGENT_START);
 
-        // Run button - runs the real agent in Python
+        // Run button - runs the agent in Python
         runButton = new Button("RUN PIT STOP");
 
         runButton.setOnAction(event -> runPitStop());
@@ -223,7 +223,7 @@ public class Main extends Application {
     // @output None
     private void runPitStop() {
 
-        // turns the dropdown text into the words that the python file will except
+        // turns the dropdown text into the words that the python file will take 
         String scenario = scenarioBox.getValue().split(" ")[0];     
         String algorithm;
         if (algorithmBox.getValue().equals("UCS"))
@@ -248,8 +248,8 @@ public class Main extends Application {
         output.setText("Running " + scenario + " ...");
         runButton.setDisable(true);
 
-        // running python in the background so the window doesn't freeze,
-        // then put the results on screen (JavaFX must update on its own thread)
+        // running python in the background so the window wont freeze at all
+        // then put the results on screen - JavaFX must update on its own when implementing this 
         Thread worker = new Thread(() -> {
             String result = runAgent(scenario, algorithm, mode, event);
             Platform.runLater(() -> {
@@ -267,7 +267,7 @@ public class Main extends Application {
     // @output None
     private void showResult(String result) {
 
-        // If the markers are missing, Python didn't run properly - show the message
+        // if the markers are missing, python didn't run properly so show the message
         if (!result.contains("#REPORT")) {
             agentInfo.setText("Coordinator: Error\n(see the message below)");
             output.setText(result);
@@ -306,7 +306,7 @@ public class Main extends Application {
     }
 
     // @author John Wagner
-    // @task Starts the Python agent (src/run_from_ui.py) with the choices and returns what it printed
+    // @task starts the Python agent (src/run_from_ui.py) with the choices and returns what it printed
     // @param scenario - e.g. "S6", algorithm - "astar" or "ucs", mode - "E" or "B", event - event code
     // @output everything Python printed, as text
     static String runAgent(String scenario, String algorithm, String mode, String event) {
@@ -317,7 +317,7 @@ public class Main extends Application {
                    "Run the window from the project folder (the one that holds src/ and results/).";
         }
 
-        // Windows calls Python "python"; Mac and Linux call it "python3"
+        // windows calls Python "python" and mac and Linux call it  python3
         String python = "python3";
         if (System.getProperty("os.name").toLowerCase().startsWith("windows")) {
             python = "python";
@@ -335,7 +335,8 @@ public class Main extends Application {
         try {
             ProcessBuilder builder = new ProcessBuilder(command);
             builder.directory(root);
-            builder.redirectErrorStream(true);      // show Python errors too
+            //showing the python errors too 
+            builder.redirectErrorStream(true);      
             Process process = builder.start();
 
             BufferedReader reader = new BufferedReader(
@@ -356,7 +357,7 @@ public class Main extends Application {
     }
 
     // @author John Wagner
-    // @task Finds the project folder (the one with src/run_from_ui.py in it), starting where the program was run from and going up a few folders
+    // @task Finds the project folder (src/run_from_ui.py in it), starting where the program was run from and going up a few folders
     // @param none
     // @output the project folder, or null if it can't be found
     static File findProjectRoot() {
@@ -371,8 +372,8 @@ public class Main extends Application {
     }
 
     // @author John Wagner
-    // @task Returns the lines between "#NAME" and the next marker line
-    // @param text - the agent's output, name - section name like "CAR"
+    // @task Returns the lines between #NAME and the next marker line
+    // @param text - the agent's output, name - section name like CAR
     // @output that section's text
     static String section(String text, String name) {
         StringBuilder part = new StringBuilder();
@@ -453,7 +454,7 @@ public class Main extends Application {
 
     // @author John Wagner
     // @task Starts the JavaFX window
-    // @param args - command-line words (not used)
+    // @param args - command-line words 
     // @output None
     public static void main(String[] args) {
 
