@@ -26,8 +26,9 @@ class Memory(object):
     # @param history - {member: {"normal": n, "slow": n, "stuck": n}} or None
     # @output None
     def __init__(self, history=None):
-        self.outcomes = {}      
-        self.recent = []        # who worked each recent stop
+        self.outcomes = {}  
+        #who worked each recent stop
+        self.recent = []      
         # if the scenario gives us a history, copy each member's counts in.
         if history is not None:
             for member in history:
@@ -117,9 +118,9 @@ def expected_delay(probs):
 def wheel_costs(params, memory, mode="E"):
     costs = {}
     for member in params.speed_factors:
-        # Best-case time first...
+        # Best-case time first
         cost = 0.4 * params.speed_factors[member]
-        # ...then in expected mode, add how much they usually lose to slow/stuck wheels.
+        # then in expected mode, add how much they usually lose to slow/stuck wheels.
         if mode == "E":
             cost = cost + expected_delay(member_probs(memory.counts(member)))
         costs[member] = round(cost, 3)
@@ -195,7 +196,7 @@ def should_replan(result, projected, max_time, already_over=False):
     # Going over the time limit gets reported once (so we don't keep replanning for it).
     if max_time is not None and projected > max_time and not already_over:
         return True, f"projected stationary time {projected:.2f}s is over the {max_time:.2f}s limit"
-    # Anything else (normal or just slow): keep going with the same plan.
+    # Anything else (normal or just slow) - keep going with the same plan.
     return False, ""
 
 
