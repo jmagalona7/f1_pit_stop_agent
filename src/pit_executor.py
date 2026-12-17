@@ -1,13 +1,13 @@
 ''' Lower Layer Agent: 
-      - Carries out the plan step by step. Decides each wheel's outcome,
-        checks the lane is clear before release,and then alerts the pit organizer agent when it must replan. 
+      - Carries out the plan step by step. 
+        Decides each wheel's outcome, checks the lane is clear before release, and then alerts the pit organizer agent when it must replan. 
     
-      - it runs each step in the plan in order and keeps the real clock, it will draw each wheel's outcome
-        (normal, slow, stuck) from the uncertainty model, it will record each outcome into memory which is held in uncertainity.py, 
-        records each outcome in memory, rechecks hard constraint H4 before release (lane clear),
-        and it stops and sends an alert up when should_replan says to do so
+      - it runs each step in the plan in order and keeps the real clock, it will draw each wheel's outcome from the uncertainty model, 
+      - it will record each outcome into memory which is held in the uncertainity file, 
+        records each outcome in memory, then rechecks hard constraint H4 before release (lane clear),
+        and it stops and sends an alert up when should_replan says to do so.
 
-    We utilized Lab 2 when creating this agent. 
+    We utilized Lab 2 heavily when creating this agent. 
 '''
 from pit_state import APPROACH_TIME, BASE_WHEEL_TIME
 from uncertainty import member_probs, sample_outcome, should_replan, DELAY
