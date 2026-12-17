@@ -17,8 +17,7 @@ import java.io.InputStreamReader;
 
 /*
  * The window for the F1 Pit Stop Agent
- * John built the window (title, panels, buttons). The agent itself is in Python, so when you
- * click RUN PIT STOP, the window runs src/run_from_ui.py with the dropdown choices, reads what
+ * The agent itself is in Python, so when you click RUN PIT STOP, the window runs src/run_from_ui.py with the dropdown choices, reads what
  * it prints, and puts each part into the right panel.
  */
 public class Main extends Application {
