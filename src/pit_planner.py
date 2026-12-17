@@ -225,13 +225,13 @@ def start_features(params, state=None):
 # 3. Independent simulator
 
 # @author Jessamine Magalona
-# @task Independent check (rubric step 6): replays the plan step by step, checks
+# @task Seperate Check: replays the plan step by step, checks
 #       every STRIPS precondition, applies the effects, and tests the goal.
 # @lab Learned from AIPython's STRIPS chapter (check preconds, apply effects) and Lab 4.1 (check rules one at a time and report what broke)
 # @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
 # @output {ok, errors, final, total_time, stationary}
 def simulate(plan, params, state=None):
-    # Replay the plan one step at a time, like a referee checking every move.
+    # Replay the plan one step at a time.
     rules = build_rules(params)
     feats = start_features(params, state)
     t = 0.0
@@ -290,6 +290,3 @@ def simulate(plan, params, state=None):
     # Stationary time = total time minus the 1.0s it takes to drive in and stop.
     return {"ok": len(errors) == 0, "errors": errors, "final": feats,
             "total_time": round(t, 3), "stationary": round(t - APPROACH_TIME, 3)}
-
-
-
