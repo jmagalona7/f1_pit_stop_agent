@@ -29,17 +29,17 @@ def run_scenario(sid, algorithim="astar", mode="E", show_trace=True):
     print(f"Expected : {expected}")
     print()
       
-    # first, both of the searches side by side on this stop
+    # both of the searches side by side on this stop
     print("UCS vs A* on this stop:")
     print(metrics_table(compare_algorithms(params, memory)))
     print()
       
-    # the full agent: the organizer makes the decisions and runs the stop.
+    # the full agent - the organizer makes the decisions and runs the stop.
     organizer = PitOrganizer(memory, algorithim, mode)
     result = organizer.run(request, params, events)
     print(explain(result))
       
-    # The trace is the why - every decision D1 to D5 and its reason.
+    # The trace is the why so every decision D1 to D5 and its reason.
     if show_trace:
         print()
         print(trace_text(result))
@@ -53,6 +53,7 @@ if __name__ == "__main__":
     run_scenario("S3")   # constraint failure (impossible 1.5s limit)
     run_scenario("S6")   # uncertainty: stuck nut -> replan
 
+    #@Mackenzie - extra cases 
     # other cases that can be ran 
     #run_scenario("S2")
     #run_scenario("S4")
