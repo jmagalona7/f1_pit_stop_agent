@@ -48,7 +48,7 @@ def run_scenario(sid, algorithim="astar", mode="E", show_trace=True):
 
 
 if __name__ == "__main__":
-    # The three cases the rubric asks for in the demo.
+    # The three cases we show in the demo
     run_scenario("S1")   # the baseline
     run_scenario("S3")   # constraint failure (impossible 1.5s limit)
     run_scenario("S6")   # uncertainty: stuck nut -> replan
