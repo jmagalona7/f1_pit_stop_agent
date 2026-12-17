@@ -179,8 +179,6 @@ def make_crew(seed=42, n=6):
     return crew
 
                      
-                     
-
     
     
 
