@@ -1,9 +1,8 @@
-''' Implementation of our Search Algorithms:
-      - Search A : Uniform-Cost Search (UCS) = the same searcher with heuristic h = 0
-      - Search B :  A* with our heuristic h(s) = r x (cheapest unused wheel cost) + 0.3
+''' Our two searches
+      - UCS: the AIPython searcher with no heuristic (h = 0)
+      - A*: the same searcher with our heuristic, wheels left x the fastest free person's wheel time + 0.3
 
-    The search looks for the cheapest list of actions that takes the car from entering the pit lane to being released. 
-    
+    the search looks for the fastest list of actions that gets the car from coming into the pit lane to being released
 '''
 
 import heapq
@@ -13,74 +12,75 @@ import time
 from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME, initial_state,
                        copy_state, members_used, wheels_left)
 
-# Copied from AIPython 
-# Search_problem, Arc and Path come from searchProblem.py.
-# FrontierPQ and SearcherMPP come from searchGeneric.py and searchMPP.py.
+
+# these classes are copied from the AIPython book
+# Search_problem, Arc and Path are from searchProblem.py
+# FrontierPQ and SearcherMPP are from searchGeneric.py and searchMPP.py
 class Search_problem(object):
 
     # @author AIPython (searchProblem.py)
-    # @task Returns the start node
+    # @task gives back the start node
     # @param none
     # @output start node
     def start_node(self):
         raise NotImplementedError("start_node")
 
     # @author AIPython (searchProblem.py)
-    # @task True if node is a goal
+    # @task True if the node is a goal
     # @param node - a node
     # @output True or False
     def is_goal(self, node):
         raise NotImplementedError("is_goal")
 
     # @author AIPython (searchProblem.py)
-    # @task Returns the arcs out of node
+    # @task gives back the arcs going out of the node
     # @param node - a node
     # @output list of Arc
     def neighbors(self, node):
         raise NotImplementedError("neighbors")
 
     # @author AIPython (searchProblem.py)
-    # @task Heuristic value of node, 0 unless a problem gives a better guess
+    # @task the heuristic for a node, 0 unless the problem gives its own
     # @param n - a node
     # @output number
     def heuristic(self, n):
         return 0
 
 
-# One arc: from a node, to a node, with a cost and an action name.
+# one arc goes from one node to another, with a cost and the action's name
 class Arc(object):
 
     # @author AIPython (searchProblem.py)
-    # @task Stores one arc
-    # @param from_node - where the arc starts, to_node - where it ends, cost - non-negative cost, action - action name
+    # @task saves one arc
+    # @param from_node - where the arc starts, to_node - where it ends, cost - how long it takes (can't be negative), action - the action's name
     # @output None
     def __init__(self, from_node, to_node, cost=1, action=None):
         self.from_node = from_node
         self.to_node = to_node
         self.cost = cost
-        # Lowest-cost search only works if no action has a negative cost.
+        # the search only works if no cost is negative
         assert cost >= 0, f"Cost cannot be negative: cost={cost}"
         self.action = action
 
 
-# A path: an earlier path plus one more arc, so it remembers its total cost.
+# a path is the path before it plus one more arc, so it keeps track of its total cost
 class Path(object):
 
     # @author AIPython (searchProblem.py)
-    # @task Makes a path, either just a start node or an older path plus one arc
-    # @param initial - a node or a Path, arc - the arc added (None for a start node)
+    # @task makes a path, either just the start node or an older path plus one arc
+    # @param initial - a node or a Path, arc - the arc being added (None for the start node)
     # @output None
     def __init__(self, initial, arc=None):
         self.initial = initial
         self.arc = arc
-        # The cost of a path is the cost of the shorter path before it plus this arc.
+        # the cost is the old path's cost plus this arc's cost
         if arc is None:
             self.cost = 0
         else:
             self.cost = initial.cost + arc.cost
 
     # @author AIPython (searchProblem.py)
-    # @task Returns the node at the end of the path
+    # @task gives back the node at the end of the path
     # @param none
     # @output node
     def end(self):
@@ -90,61 +90,66 @@ class Path(object):
             return self.arc.to_node
 
 
-# The frontier: a priority queue that always hands back the cheapest path.
+# the frontier - a priority queue that always gives back the cheapest path first
 class FrontierPQ(object):
 
     # @author AIPython (searchGeneric.py)
-    # @task Makes an empty priority queue
+    # @task makes an empty priority queue
     # @param none
     # @output None
     def __init__(self):
-        self.frontier_index = 0     # how many paths have been added
-        self.frontierpq = []        # the heap of (value, index, path)
+        # how many paths have been added so far
+        self.frontier_index = 0
+        # the heap holds (value, index, path)
+        self.frontierpq = []
 
     # @author AIPython (searchGeneric.py)
-    # @task True if the queue is empty
+    # @task True if there's nothing left in the queue
     # @param none
     # @output True or False
     def empty(self):
         return self.frontierpq == []
 
     # @author AIPython (searchGeneric.py)
-    # @task Adds a path with the value to minimize
+    # @task adds a path with its value (cost + heuristic)
     # @param path - a Path, value - cost + heuristic
     # @output None
     def add(self, path, value):
-        # The index breaks ties: when two paths have the same value, the one
-        # added most recently comes out first (that's why it's negative).
+        # the index is for ties - if two paths have the same value, the newest one comes out first
+        # (that's why the index is negative)
         self.frontier_index += 1
         heapq.heappush(self.frontierpq, (value, -self.frontier_index, path))
 
     # @author AIPython (searchGeneric.py)
-    # @task Removes and returns the path with the smallest value
+    # @task takes out the path with the smallest value
     # @param none
     # @output Path
     def pop(self):
-        # heappop always gives back the smallest value; we only need the path.
-        (_, _, path) = heapq.heappop(self.frontierpq)
+        # heappop gives back (value, index, path) and we only want the path
+        smallest = heapq.heappop(self.frontierpq)
+        path = smallest[2]
         return path
 
 
-# A* search with multiple-path pruning - a node already explored is skipped.
-# With a heuristic of 0 this is Uniform-Cost Search.
+# A* with multiple-path pruning - if we already explored a node we skip it
+# if the heuristic is 0 this is just UCS
 class SearcherMPP(object):
 
     # @author AIPython (searchGeneric.py, searchMPP.py)
-    # @task Sets up the searcher with the start path on the frontier
+    # @task sets up the searcher with the start path on the frontier
     # @param problem - a Search_problem
     # @output None
     def __init__(self, problem):
         self.problem = problem
         self.frontier = FrontierPQ()
-        self.num_expanded = 0         # this becomes "states explored" in our results
-        self.explored = set()         # every state we've already expanded
+        # this is the "states explored" number in our results
+        self.num_expanded = 0
+        # every state we already expanded
+        self.explored = set()
         self.add_to_frontier(Path(problem.start_node()))
 
     # @author AIPython (searchGeneric.py)
-    # @task Adds a path with value = cost so far + heuristic
+    # @task adds a path to the frontier with value = cost so far + heuristic
     # @param path - a Path
     # @output None
     def add_to_frontier(self, path):
@@ -152,210 +157,226 @@ class SearcherMPP(object):
         self.frontier.add(path, value)
 
     # @author AIPython (searchMPP.py)
-    # @task Returns the cheapest path to a goal, or None if there is none
+    # @task gives back the cheapest path to the goal, or None if there isn't one
     # @param none
     # @output Path or None
     def search(self):
-        # Keep going until there's nothing left to try.
+        # keep going until there's nothing left to look at
         while not self.frontier.empty():
-            # Take out the path with the smallest cost + heuristic.
+            # take out the path with the smallest cost + heuristic
             self.path = self.frontier.pop()
-            # Pruning: if we've already expanded this state, skip it - we got
-            # there more cheaply before.
+            # if we already expanded this state we skip it, because we got there cheaper before
             if self.path.end() not in self.explored:
                 self.explored.add(self.path.end())
                 self.num_expanded += 1
-                # Goal reached: this is the cheapest way to get there.
+                # we reached the goal, so this is the cheapest way there
                 if self.problem.is_goal(self.path.end()):
                     self.solution = self.path
                     return self.path
                 else:
-                    # Not the goal yet: add one new path for every legal next action.
+                    # not the goal yet, so add a new path for every action we can do next
                     neighs = self.problem.neighbors(self.path.end())
                     for arc in neighs:
                         self.add_to_frontier(Path(self.path, arc))
-        # The frontier ran out without reaching the goal, so there's no solution.
+        # the frontier ran out and we never reached the goal, so there's no answer
         return None
 
 
-# Soft constraint 2 is preferring the fastest crew member. When the car must hold for traffic, a slow and fast crew finish at the same time, 
-# so they both cost the same. An extra tiny search cost on wheel changes makes the search pick the faster crew.
-# It is too small to change the reported time.
+# when the car has to wait for traffic, a slow crew and a fast crew finish at the same time,
+# so their plans cost the same. we add a really tiny extra cost to every wheel change so the
+# search picks the faster crew. it's too small to change the times we report.
 TIE_BREAK = 0.000001
 
 
-'''search problem for one pit stop'''
+''' the search problem for one pit stop '''
 class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task sets up the pit stop as an AIPython search problem
-    # @param params - PitParams for the stop, start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds} per wheel change, use_heuristic - True = A*, False = UCS (h=0)
+    # @lab Lab 3A and Lab 3C
+    # @param params - PitParams for the stop, start - the PitState to start from (None = coming into the pit lane), wheel_cost - {member: seconds} for one wheel change, use_heuristic - True for A*, False for UCS
     # @output None
     def __init__(self, params, start=None, wheel_cost=None, use_heuristic=True):
         self.params = params
 
-        # Normally we start at pit-lane entry. When the organizer replans after a
-        # stuck nut, it passes in the state the car is in right now instead.
+        # normally we start with the car coming into the pit lane
+        # but when the organizer replans after a stuck nut, it gives us where the car is right now
         if start is None:
             start = initial_state(params)
-
         self.start = start
 
-        # If nobody gave us wheel costs, use the best case: 0.4s x each person's
-        # speed factor (a factor of 0.9 -> 0.36s, 1.4 -> 0.56s).
+        # if we weren't given wheel costs, use the best case: 0.4s x each person's speed factor
+        # (so a factor of 0.9 is 0.36s and 1.4 is 0.56s)
         if wheel_cost is None:
             wheel_cost = {}
             for m in params.speed_factors:
                 wheel_cost[m] = round(BASE_WHEEL_TIME * params.speed_factors[m], 3)
-
         self.wheel_cost = wheel_cost
-        # True = A*, False = UCS. This is the ONLY difference between our two searches.
+
+        # True = A*, False = UCS - this is the only difference between our two searches
         self.use_heuristic = use_heuristic
 
     # @author Jessamine Magalona
-    # @task Returns the state the search starts from 
-    # @lab Learned from Labs 3A and 3C - every search problem gives a start node
+    # @task gives back the state the search starts from
+    # @lab Lab 3A and Lab 3C
     # @param none
     # @output the start PitState
     def start_node(self):
         return self.start
 
     # @author Jessamine Magalona
-    # @task Goal test from the design - the car has been released
-    # @lab Learned from Labs 3A and 3C - every search problem gives a goal test
+    # @task the goal test - the car has been released
+    # @lab Lab 3A and Lab 3C
     # @param state - a PitState
-    # @output True if released
+    # @output True if the car is released
     def is_goal(self, state):
-        # goal test - the car has been released
         return state.released
 
     # @author Jessamine Magalona
-    # @task Lists every legal action from state s as an AIPython Arc, 
-    # implemented in the design's fixed order: approach, clear debris, raise, change wheel (wheel outer loop, member inner loop), release, or hold until the lane is clear.
-    # @param s - the current PitState
-    # @output list of Arc(from_state, to_state, cost, action name)
+    # @task lists every action we're allowed to do from state s, as AIPython Arcs
+    #       (approach, clear debris, raise, change a wheel, release, or hold until the lane is clear)
+    # @lab Lab 3B and Lab 4.3
+    # @param s - the PitState we're in now
+    # @output list of Arc(from state, to state, cost, action name)
     def neighbors(self, s):
         arcs = []
-        used = members_used(s)     # members who already did a wheel can't do another
+        # people who already did a wheel can't do another one
+        used = members_used(s)
 
-        # Each if statement below is one action.
-        # It's only added when its rules are met, so the search can never build an illegal pit stop.
+        # each if statement is one action, and it only gets added when it's allowed,
+        # so the search can never build a pit stop that breaks a rule
 
-        # Car hasn't stopped yet -> the only thing to do is drive in and stop.
+        # the car hasn't stopped yet, so all we can do is drive in and stop
         if not s.car_stopped:
             s2 = self.next_state(s, APPROACH_TIME)
             s2.car_stopped = True
             arcs.append(Arc(s, s2, APPROACH_TIME, "approach_and_stop"))
 
-        # Debris in the box -> clear it before anything else (rule H7).
+        # there's debris in the box, so it has to be cleared first (H7)
         if s.car_stopped and not s.debris_clear and not s.car_up:
             s2 = self.next_state(s, DEBRIS_TIME)
             s2.debris_clear = True
             arcs.append(Arc(s, s2, DEBRIS_TIME, "clear_debris"))
 
-        # Stopped and box clear -> we can lift the car onto the jacks.
+        # the car is stopped and the box is clear, so we can raise it
         if s.car_stopped and s.debris_clear and not s.car_up and not s.released:
             s2 = self.next_state(s, RAISE_TIME)
             s2.car_up = True
             arcs.append(Arc(s, s2, RAISE_TIME, "raise_car"))
 
-        # Car is up -> any free crew member can change any wheel that isn't done yet.
-        # This makes one option for every (wheel, member) pair, and the search
-        # works out which combination is fastest.
+        # the car is up, so any free crew member can change any wheel that isn't done yet
+        # we make one arc for every (wheel, member) pair and the search figures out the fastest combo
         if s.car_up:
-            for i in range(4):                                  # wheel = outer loop
+            # go through the wheels first...
+            for i in range(4):
                 if s.wheels_done[i] is None:
-                    for m in sorted(self.params.ready):         # member = inner loop
-                        if m not in used:                       # Hard constraint 5
+                    # ...then the crew members
+                    for m in sorted(self.params.ready):
+                        # H5 - each person only does one wheel
+                        if m not in used:
                             cost = self.wheel_cost[m]
                             s2 = self.next_state(s, cost)
-                            # Tuples can't be changed, so copy into a list, write
-                            # this member's id into wheel i, and turn it back into a tuple.
+                            # tuples can't be changed, so we turn it into a list, put this
+                            # person's number on wheel i, and turn it back into a tuple
                             done = list(s.wheels_done)
                             done[i] = m
                             s2.wheels_done = tuple(done)
-                            action = f"change_wheel({WHEELS[i]},m{m})"
-                            # The tiny TIE_BREAK makes faster people win ties (see top).
+                            action = "change_wheel(" + WHEELS[i] + ",m" + str(m) + ")"
+                            # the tiny TIE_BREAK makes faster people win ties (see above)
                             arcs.append(Arc(s, s2, cost * (1 + TIE_BREAK), action))
 
-        # All four wheels done -> release the car, but only if the lane is clear (H4).
-        # If traffic is still coming, the only move is to wait until it clears.
+        # all four wheels are done, so we can release the car, but only if the lane is clear (H4)
+        # if there's still traffic, all we can do is wait for it
         all_done = None not in s.wheels_done
         if all_done and s.car_up and not s.released:
-            if s.lane_clear:                                    # Hard constraint 4
+            # H4 - only release when the lane is clear
+            if s.lane_clear:
                 s2 = self.next_state(s, RELEASE_TIME)
                 s2.car_up = False
                 s2.released = True
                 arcs.append(Arc(s, s2, RELEASE_TIME, "lower_car_and_release"))
             else:
-                # Wait exactly as long as it takes for the lane to clear.
+                # wait exactly until the lane clears
                 wait = round(self.params.lane_free_at - s.elapsed, 3)
                 s2 = self.next_state(s, wait)
                 arcs.append(Arc(s, s2, wait, "hold"))
         return arcs
 
     # @author Jessamine Magalona
-    # @task A* estimate of time left: wheels left x cheapest unused member + 0.3s release.
-    #       Never overestimates, so A* finds the same cost as UCS.
-    #       Returns 0 for UCS, and infinity if not enough crew are left.
-    # @lab Learned from Lab 3C - an admissible heuristic still finds the cheapest path, and scale 0 = UCS
+    # @task A* guess of the time left: wheels left x the fastest free person's wheel time + 0.3s to release
+    #       it never guesses too high, so A* gets the same answer as UCS
+    # @lab Lab 3C
     # @param s - a PitState
-    # @output estimated seconds to the goal
+    # @output how many seconds we guess are left
     def heuristic(self, s):
-        # UCS uses no guess at all (0). We also return 0 once we're finished.
+        # UCS doesn't guess at all, and once the car is released there's nothing left
         if not self.use_heuristic or s.released:
             return 0
-        # Work out who is still free to change a wheel.
+
+        # find who's still free to change a wheel
         used = members_used(s)
         unused = []
         for m in self.params.ready:
             if m not in used:
                 unused.append(m)
+
         r = wheels_left(s)
-        # More wheels left than free crew? This path can never finish, so we tell
-        # A* it's "infinitely" far away and it won't bother with it.
+        # more wheels left than free people means this path can never finish,
+        # so we give back infinity and A* skips it
         if r > len(unused):
-            return math.inf            # not enough crew left: no solution from here
-        # All wheels done: only the release is left.
+            return math.inf
+        # all the wheels are done, so only the release is left
         if r == 0:
             return RELEASE_TIME
-        # Pretend the fastest free member could do every remaining wheel. The real
-        # time can only be the same or longer, so this guess is never too high.
-        cheapest = min(self.wheel_cost[m] for m in unused)
+
+        # find the fastest free person
+        cheapest = self.wheel_cost[unused[0]]
+        for m in unused:
+            if self.wheel_cost[m] < cheapest:
+                cheapest = self.wheel_cost[m]
+
+        # we pretend the fastest free person could do every wheel that's left
+        # the real time can only be the same or longer, so this guess is never too high
         return r * cheapest + RELEASE_TIME
 
-
     # @author Jessamine Magalona
-    # @task Copies s and adds the action's time (and updates lane_clear).
-    # @param s - the current PitState, cost - seconds the action takes
+    # @task copies the state and moves the clock forward by the action's time
+    # @param s - the PitState we're in now, cost - how many seconds the action takes
     # @output the new PitState
     def next_state(self, s, cost):
         s2 = copy_state(s)
-        # Move the clock forward by how long this action takes.
+        # move the clock forward
         s2.elapsed = round(s.elapsed + cost, 3)
-        # Once the clock passes the time the traffic clears, the lane is clear.
+        # once the clock gets to the time the traffic clears, the lane is clear
         s2.lane_clear = s2.elapsed >= self.params.lane_free_at
         return s2
 
 
 # @author Jessamine Magalona
-# @task Runs UCS or A* with AIPython's SearcherMPP (Lab 3C: MPP with h=0 is lowest-cost search) and records the rubric's measurements.
-# @lab Got from Lab 3C's run_search() 
-# @param params - PitParams, algo - "astar" or "ucs", start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds}, or None for best case
+# @task runs UCS or A* with the AIPython searcher and saves the numbers for our results table
+# @lab Lab 3C - run_search()
+# @param params - PitParams, algo - "astar" or "ucs", start - the PitState to start from (None = coming into the pit lane), wheel_cost - {member: seconds}, or None for the best case
 # @output {algo, found, path, cost, expanded, runtime_ms}
 def run_search(params, algo="astar", start=None, wheel_cost=None):
-    # algo == "astar" is True for A* and False for UCS -- that one True/False is the
-    # only difference between the two searches.
-    problem = PitStopProblem(params, start, wheel_cost, algo == "astar")
-    searcher = SearcherMPP(problem)          # AIPython A* + explored set
-    # Time just the search itself, for the runtime column in the results table.
+    # A* uses the heuristic and UCS doesn't
+    if algo == "astar":
+        use_heuristic = True
+    else:
+        use_heuristic = False
+
+    problem = PitStopProblem(params, start, wheel_cost, use_heuristic)
+    searcher = SearcherMPP(problem)
+
+    # time just the search, for the runtime in our results table
     t0 = time.perf_counter()
-    path = searcher.search()                 # returns None when the frontier empties
+    # this gives back None if there's no answer
+    path = searcher.search()
     runtime_ms = (time.perf_counter() - t0) * 1000
-    # Everything the rubric's results table asks for, in one dictionary.
+
+    # everything our results table needs, all in one dictionary
     result = {"algo": algo, "found": path is not None, "path": path, "cost": None,
               "expanded": searcher.num_expanded, "runtime_ms": round(runtime_ms, 3)}
-    # Only fill in the cost if a path was actually found.
+    # only fill in the cost if we found a path
     if path is not None:
         result["cost"] = round(path.cost, 3)
     return result
