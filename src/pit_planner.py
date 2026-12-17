@@ -1,22 +1,22 @@
-''' Deterministic Planning that checks preconditions, updates, and achieves a goal
+''' Planning - turns the search's answer into a real plan and double checks it
 
-    Three jobs:
-      1. Path -> plan : turn the search's answer into an ordered, time-stamped plan
-      2. STRIPS rules 
-      3. Simulator    : replay the plan step by step with those rules, as an independent
-                        check that every step is allowed and the car really gets released
+    this file does three things:
+      1. path to plan: turns the search's path into a list of steps with start and end times
+      2. STRIPS rules: writes every action as what has to be true first and what it changes
+      3. simulator: goes through the plan step by step using those rules, to check every step
+         is allowed and that the car actually gets released
 '''
 
 from pit_state import (WHEELS, BASE_WHEEL_TIME, APPROACH_TIME, DEBRIS_TIME, RAISE_TIME, RELEASE_TIME)
 
-# Copied from AIPython
-# One STRIPS action: what must be true first (preconds), what it changes (effects)
-# and what it costs.
+
+# copied from the AIPython book
+# one STRIPS action: what has to be true first (preconds), what it changes (effects), and how long it takes
 class Strips(object):
 
     # @author AIPython (stripsProblem.py)
-    # @task Stores one STRIPS action
-    # @param name - action name, preconds - {feature: value} that must hold first, effects - {feature: value} the action makes true, cost - cost of the action
+    # @task saves one STRIPS action
+    # @param name - the action's name, preconds - {feature: value} that has to be true first, effects - {feature: value} the action makes true, cost - how long it takes
     # @output None
     def __init__(self, name, preconds, effects, cost=1):
         self.name = name
@@ -25,21 +25,19 @@ class Strips(object):
         self.cost = cost
 
     # @author AIPython (stripsProblem.py)
-    # @task Text form of the action, its name
+    # @task the action's name, for printing
     # @param none
     # @output string
     def __repr__(self):
         return self.name
-        
 
 
-''' One step of a plan - an action with its start and end time'''
+''' one step of a plan - an action with its start and end time '''
 class Step(object):
-    # wheel and member are None for actions that are not wheel changes.
 
     # @author Jessamine Magalona
-    # @task Stores one step of a plan.
-    # @param action - action name, wheel - FL/FR/RL/RR or None, member - crew id or None, start - start time (s), end - end time (s)
+    # @task saves one step of a plan (wheel and member are None for anything that isn't a wheel change)
+    # @param action - the action's name, wheel - FL/FR/RL/RR or None, member - crew number or None, start - start time (s), end - end time (s)
     # @output None
     def __init__(self, action, wheel, member, start, end):
         self.action = action
@@ -49,36 +47,38 @@ class Step(object):
         self.end = end
 
     # @author Jessamine Magalona
-    # @task Checks whether two steps are identical.
+    # @task checks if two steps are exactly the same (so the tests can compare plans with ==)
     # @param other - another Step
-    # @output True if every field matches
+    # @output True if all five parts match
     def __eq__(self, other):
-        # Put all five fields in a tuple for each step and compare the tuples.
-        return (isinstance(other, Step) and
-                (self.action, self.wheel, self.member, self.start, self.end) ==
-                (other.action, other.wheel, other.member, other.start, other.end))
+        if not isinstance(other, Step):
+            return False
+        return (self.action == other.action and self.wheel == other.wheel and
+                self.member == other.member and self.start == other.start and
+                self.end == other.end)
 
     # @author Jessamine Magalona
-    # @task Short text form of a step.
-    # @lab Learned from AIPython - classes give a __repr__ so printing them is readable
+    # @task a short version of a step for printing
     # @param none
     # @output string
     def __repr__(self):
         return f"{self.action} {self.wheel} {self.member} {self.start}-{self.end}s"
 
 
-# 1. Path -> plan
+# 1. path to plan
 
 # @author Jessamine Magalona
-# @task Walks an AIPython Path backward, then reverses it into an ordered, time-stamped list of Steps with crew assignments.
-# @param path - Path returned by the searcher (or None)
+# @task turns the search's path into a list of Steps in order, with times and who does each wheel
+# @lab Lab 3A - print_path()
+# @param path - the Path the searcher gave back (or None)
 # @output list of Steps
 def path_to_plan(path):
-    # No path means the search found nothing, so there's no plan.
+    # no path means the search didn't find anything, so there's no plan
     if path is None:
         return []
-    # AIPython stores a path backwards - each path points to the shorter one before it
-    # so we walk back to the start collecting the actions, then flip the list.
+
+    # AIPython saves a path backwards (each path points to the one before it),
+    # so we go back to the start saving each arc, then flip the list around
     arcs = []
     p = path
     while p.arc is not None:
@@ -91,81 +91,91 @@ def path_to_plan(path):
         wheel = None
         member = None
         name = arc.action
-        # Wheel actions are named like "change_wheel(FR,m1)", so we cut that
-        # name apart: the bit inside the brackets is "FR,m1" -> wheel "FR",
-        # member "m1" -> drop the "m" -> 1.
+
+        # wheel changes are named like "change_wheel(FR,m1)"
+        # so we take the part inside the brackets ("FR,m1"), split it at the comma,
+        # and take the "m" off the member to get 1
         if name.startswith("change_wheel("):
-            wheel, m = name[len("change_wheel("):-1].split(",")
-            member = int(m[1:])
+            inside = name[13:-1]
+            parts = inside.split(",")
+            wheel = parts[0]
+            member = int(parts[1][1:])
             name = "change_wheel"
-        # The arc's two states tell us when the step started and ended.
+
+        # the arc's two states tell us when the step started and ended
         plan.append(Step(name, wheel, member, arc.from_node.elapsed, arc.to_node.elapsed))
     return plan
 
 
 # @author Jessamine Magalona
-# @task Recalculates step times with best-case durations (removes the expected-cost padding)
-#       and puts a hold only where the lane is still blocked at release (H4).
-# @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
-# @output re-timed list of Steps
+# @task works out the step times again using the best-case times (takes out the expected-cost extra time),
+#       and only adds a hold if the lane is still busy when the car is ready to go (H4)
+# @param plan - list of Steps, params - PitParams, state - the PitState to start from (None = coming into the pit lane)
+# @output the plan with new times
 def retime(plan, params, state=None):
-    # Start the clock at 0, or at the current time if we're replanning mid-stop.
+    # start the clock at 0, or at the time right now if we're replanning in the middle of a stop
     t = 0.0
     if state is not None:
         t = state.elapsed
 
-    # rebuilding the timeline using real/best-case times
+    # how long each action takes (wheel changes are worked out below)
     fixed = {"approach_and_stop": APPROACH_TIME, "clear_debris": DEBRIS_TIME,
              "raise_car": RAISE_TIME, "lower_car_and_release": RELEASE_TIME}
+
     out = []
     for s in plan:
-        # Throw away old holds - we work out fresh ones below with the new times.
+        # skip the old holds - we work out new ones below with the new times
         if s.action == "hold":
             continue
 
-        # If the car is ready before the lane is clear, wait until it clears (H4).
+        # if the car is ready before the lane is clear, wait until it clears (H4)
         if s.action == "lower_car_and_release" and t < params.lane_free_at:
             out.append(Step("hold", None, None, t, params.lane_free_at))
             t = params.lane_free_at
-        # A wheel takes 0.4s x that person's speed factor; everything else has a fixed time.
+
+        # a wheel takes 0.4s x that person's speed factor, everything else has a set time
         if s.action == "change_wheel":
             d = round(BASE_WHEEL_TIME * params.speed_factors[s.member], 3)
         else:
             d = fixed[s.action]
+
         out.append(Step(s.action, s.wheel, s.member, t, round(t + d, 3)))
         t = round(t + d, 3)
     return out
 
 
 # @author Jessamine Magalona
-# @task Turns a plan into numbered lines for the report and the window.
+# @task turns a plan into numbered lines for the report and the window
 # @param plan - list of Steps
-# @output text, one line per step
+# @output text, one line for each step
 def plan_to_text(plan):
     lines = []
     number = 1
     for s in plan:
-        # Only wheel changes say which wheel and who did it.
+        # only wheel changes say which wheel and who did it
         who = ""
         if s.wheel is not None:
             who = f" {s.wheel} by crew member {s.member}"
+        # :.2f shows 2 decimal places, like 1.30s
         lines.append(f"{number}. {s.start:.2f}s -> {s.end:.2f}s  {s.action}{who}")
         number += 1
-    # Join every line together with a new line between them.
+    # put all the lines together with a new line between each one
     return "\n".join(lines)
 
 
-# 2. STRIPS rules 
-
+# 2. STRIPS rules
+# the facts we keep track of: car_stopped, car_up, debris_clear, released,
+# FL/FR/RL/RR (None or the number of the person who changed it),
+# and used_0 to used_5 (has that person already done a wheel?)
 
 # @author Jessamine Magalona
-# @task Writes every action as an AIPython STRIPS rule (preconditions, effects, cost).
-# @param params - PitParams (ready crew and speed factors)
+# @task writes every action as an AIPython STRIPS rule (what has to be true first, what it changes, how long it takes)
+# @param params - PitParams (who's ready and their speed factors)
 # @output {action name: Strips}
 def build_rules(params):
-    # Each rule reads: Strips(name, what must be true first, what changes, time).
-    # For example raise_car needs the car stopped, the box clear and the car down;
-    # afterwards the car is up.
+    # each rule is Strips(name, what has to be true first, what it changes, time)
+    # for example raise_car needs the car stopped, the box clear and the car down,
+    # and after it the car is up
     rules = {
         "approach_and_stop": Strips("approach_and_stop",
                                     {"car_stopped": False},
@@ -180,36 +190,38 @@ def build_rules(params):
                                         {"car_up": True, "released": False},
                                         {"car_up": False, "released": True}, RELEASE_TIME),
     }
-    # One change_wheel rule per (wheel, ready member) pair.
-    # The precondition says: the car is up, this wheel isn't done (None), and this
-    # person hasn't worked yet. The effect writes their id on the wheel and marks them used.
+
+    # one change_wheel rule for every wheel and every ready person
+    # it needs: the car up, the wheel not done yet (None), and the person not used yet
+    # after it: the wheel has their number on it and they're marked as used
     for w in WHEELS:
         for m in params.ready:
-            rules[f"change_wheel({w},m{m})"] = Strips(
-                f"change_wheel({w},m{m})",
-                {"car_up": True, w: None, f"used_{m}": False},   # wheel free, member unused
-                {w: m, f"used_{m}": True},
-                round(BASE_WHEEL_TIME * params.speed_factors[m], 3))
+            name = "change_wheel(" + w + ",m" + str(m) + ")"
+            preconds = {"car_up": True, w: None, "used_" + str(m): False}
+            effects = {w: m, "used_" + str(m): True}
+            time = round(BASE_WHEEL_TIME * params.speed_factors[m], 3)
+            rules[name] = Strips(name, preconds, effects, time)
     return rules
 
 
 # @author Jessamine Magalona
-# @task Builds the feature dictionary the simulator starts from.
-# @lab Learned from AIPython's STRIPS chapter - a state is a dictionary of feature: value
-# @param params - PitParams, state - PitState to start from (None = pit-lane entry)
-# @output {feature: value}
+# @task makes the dictionary of facts the simulator starts with
+# @param params - PitParams, state - the PitState to start from (None = coming into the pit lane)
+# @output {fact: value}
 def start_features(params, state=None):
-    # The simulator keeps its own simple dictionary of facts, separate from the
-    # search's PitState -- that's what makes it an independent check.
+    # the simulator keeps its own facts, separate from the search's PitState,
+    # so it's a separate check and not the search checking itself
     f = {"car_stopped": False, "car_up": False,
          "debris_clear": not params.debris_present, "released": False}
-    # No wheels done yet and nobody has worked yet.
+
+    # no wheels done yet and nobody has done a wheel yet
     for w in WHEELS:
         f[w] = None
     for m in params.speed_factors:
-        f[f"used_{m}"] = False
-    if state is not None:                       # replanning: start mid-stop
-        # Copy over everything that already happened before the replan.
+        f["used_" + str(m)] = False
+
+    # if we're replanning, start from where the car is right now
+    if state is not None:
         f["car_stopped"] = state.car_stopped
         f["car_up"] = state.car_up
         f["debris_clear"] = state.debris_clear
@@ -218,20 +230,19 @@ def start_features(params, state=None):
             m = state.wheels_done[i]
             f[WHEELS[i]] = m
             if m is not None:
-                f[f"used_{m}"] = True
+                f["used_" + str(m)] = True
     return f
 
 
-# 3. Independent simulator
+# 3. the simulator
 
 # @author Jessamine Magalona
-# @task Seperate Check: replays the plan step by step, checks
-#       every STRIPS precondition, applies the effects, and tests the goal.
-# @lab Learned from AIPython's STRIPS chapter (check preconds, apply effects) and Lab 4.1 (check rules one at a time and report what broke)
-# @param plan - list of Steps, params - PitParams, state - PitState to start from (None = pit-lane entry)
+# @task goes through the plan step by step, checks each step's rule, makes its changes,
+#       and at the end checks the car was actually released
+# @lab Lab 4.1
+# @param plan - list of Steps, params - PitParams, state - the PitState to start from (None = coming into the pit lane)
 # @output {ok, errors, final, total_time, stationary}
 def simulate(plan, params, state=None):
-    # Replay the plan one step at a time.
     rules = build_rules(params)
     feats = start_features(params, state)
     t = 0.0
@@ -242,51 +253,59 @@ def simulate(plan, params, state=None):
     i = 0
     for step in plan:
         i += 1
-        # HOLD is not a STRIPS action: it only lets time pass until the lane is clear.
+
+        # a hold isn't a STRIPS action, it just waits until the lane is clear
         if step.action == "hold":
-            # Holding when the lane is already clear makes no sense, so it's an error.
+            # waiting when the lane is already clear doesn't make sense, so that's an error
             if t >= params.lane_free_at:
                 errors.append(f"step {i} hold: lane was already clear")
                 break
             t = params.lane_free_at
             continue
 
-        # Find the STRIPS rule for this step (wheel changes include wheel + member).
+        # find the rule for this step (wheel changes have the wheel and person in the name)
         if step.action == "change_wheel":
-            name = f"change_wheel({step.wheel},m{step.member})"
+            name = "change_wheel(" + step.wheel + ",m" + str(step.member) + ")"
         else:
             name = step.action
-        rule = rules.get(name)
-        # No rule = the action doesn't exist or that crew member isn't ready.
-        if rule is None:
+
+        # no rule means the action doesn't exist or that person isn't ready
+        if name not in rules:
             errors.append(f"step {i} {name}: no such action (or member not ready)")
             break
+        rule = rules[name]
 
-        # Is everything this action needs actually true right now?
+        # check everything this action needs is true right now
         unmet = []
-        for feature in rule.preconds:
-            if feats[feature] != rule.preconds[feature]:
-                unmet.append(f"{feature}={rule.preconds[feature]}")
-        # Two conditions STRIPS cannot write as feature=value, checked in code:
+        for fact in rule.preconds:
+            if feats[fact] != rule.preconds[fact]:
+                unmet.append(f"{fact}={rule.preconds[fact]}")
+
+        # two things STRIPS can't say as fact = value, so we check them here
         if step.action == "lower_car_and_release":
-            if None in [feats[w] for w in WHEELS]:
+            all_wheels_done = True
+            for w in WHEELS:
+                if feats[w] is None:
+                    all_wheels_done = False
+            if not all_wheels_done:
                 unmet.append("all four wheels done")
             if t < params.lane_free_at:
                 unmet.append("lane clear")
-        # Something was missing -> record which rule broke and stop checking.
-        if unmet:
+
+        # something was missing, so save what broke and stop checking
+        if len(unmet) > 0:
             errors.append(f"step {i} {name}: precondition failed ({', '.join(unmet)})")
             break
 
-        # All good -> apply what the action changes, and move the clock forward.
-        for feature in rule.effects:
-            feats[feature] = rule.effects[feature]
+        # everything is fine, so make the action's changes and move the clock forward
+        for fact in rule.effects:
+            feats[fact] = rule.effects[fact]
         t = round(t + rule.cost, 3)
 
-    # Every step was legal, but did we actually finish? (goal test)
-    if not errors and not feats["released"]:
+    # every step was allowed, but did the car actually get released? (the goal test)
+    if len(errors) == 0 and not feats["released"]:
         errors.append("goal not reached: the car was never released")
 
-    # Stationary time = total time minus the 1.0s it takes to drive in and stop.
+    # stationary time is the total time minus the 1.0s it takes to drive in and stop
     return {"ok": len(errors) == 0, "errors": errors, "final": feats,
             "total_time": round(t, 3), "stationary": round(t - APPROACH_TIME, 3)}
