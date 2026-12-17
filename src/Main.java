@@ -145,13 +145,14 @@ public class Main extends Application {
             // run the Python agent and get back everything it printed
             String result = runAgent(scenario, algorithm, mode, eventChoice);
 
-            // if the #REPORT marker isn't there, Python didn't work, so just show what it said
+            // if the #REPORT marker isn't there, we learned that Python didn't work,so we are just showing what it said
             if (!result.contains("#REPORT")) {
                 output.setText(result);
                 return;
             }
 
-            // put each part in its spot (Python prints them in this order:
+            // put each part in its spot 
+            // Python prints ithis order:
             // #CAR, #CREW, #COMPARE, #AGENT, #REPORT, #TRACE)
             carInfo.setText(between(result, "#CAR", "#CREW"));
             crewInfo.setText(between(result, "#CREW", "#COMPARE"));
@@ -232,7 +233,8 @@ public class Main extends Application {
     // @param scenario - like "S6", algorithm - "astar" or "ucs", mode - "E" or "B", eventChoice - like "default"
     // @output all the text Python printed
     static String runAgent(String scenario, String algorithm, String mode, String eventChoice) {
-        // Mac and Linux call Python "python3", Windows calls it "python"
+        // mac call Python "python3" and windows calls it "python"
+        // so have to make sure we include that difference in code so we could all run 
         String python = "python3";
         if (System.getProperty("os.name").startsWith("Windows")) {
             python = "python";
@@ -240,11 +242,10 @@ public class Main extends Application {
 
         String text = "";
         try {
-            // this is the same as typing this in the terminal (from the project folder):
-            //     python3 src/run_from_ui.py S6 astar E default
+            // this is the same as typing this in the terminal python3 src/run_from_ui.py S6 astar E default
             ProcessBuilder builder = new ProcessBuilder(python, "src/run_from_ui.py",
                                                         scenario, algorithm, mode, eventChoice);
-            // send Python's error messages to the same place, so we can see them too
+            // send python's error messages to the same place, so we can see them too
             builder.redirectErrorStream(true);
             Process process = builder.start();
 
@@ -257,7 +258,7 @@ public class Main extends Application {
             }
             reader.close();
         } catch (Exception e) {
-            // Python couldn't be started at all
+            // exception thrown if Python couldn't be started at all
             text = "Could not run Python: " + e.getMessage()
                  + "\nRun the window from the project folder, and check that " + python + " works in a terminal.";
         }
@@ -266,16 +267,18 @@ public class Main extends Application {
 
     // @author Mackenzie Mann
     // @task gives back the text between two markers, like everything between "#CAR" and "#CREW"
-    // @param text - everything Python printed, start - the first marker, end - the next marker (or "THE END" for the last part)
+    // @param text - everything Python printed, start - the first marker, end - the next marker
     // @output the text in between, without extra blank lines
     static String between(String text, String start, String end) {
         // find where the start marker is, and skip past it
         int from = text.indexOf(start) + start.length();
+        
         // find where the end marker is (if there isn't one, go to the end of the text)
         int to = text.indexOf(end);
         if (to == -1) {
             to = text.length();
         }
+        
         // .trim() takes off the blank lines at the start and end
         return text.substring(from, to).trim();
     }
