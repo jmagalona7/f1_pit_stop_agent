@@ -7,7 +7,7 @@ plus the decision trace.
 
 
 # @author John Wagner
-# @task Writes the plain-English GO / NO-GO report for one stop.
+# @task Writes the  GO / NO-GO report for one stop.
 # @lab Learned from Lab 4.2 run_scenario() (print a clear result line, or tell staff when no schedule exists) and Lab 5.1 
 # @param result - the Pit Organizer's result
 # @output text
