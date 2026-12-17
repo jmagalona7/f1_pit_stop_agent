@@ -117,7 +117,7 @@ public class Main extends Application {
             );
 
             // turn the dropdown choices into the words the Python file expects
-            // "S6 - Stuck nut" -> "S6" (the first 2 letters)
+            // "S6 - Stuck nut" -> "S6" (the first 2 letters) to give to python
             String scenario = scenarioBox.getValue().substring(0, 2);
 
             String algorithm = "astar";
