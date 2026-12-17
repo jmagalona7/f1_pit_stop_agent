@@ -32,11 +32,11 @@ To open the window/UI (the unzipped JAVAFX should be in the same place as your p
 - This means if your project is on your Desktop the unzipped file should also be in your Desktop. 
 
 '''
-javac --module-path PATH/javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -d out src/Main.java
+javac --module-path ../javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -d out src/Main.java
 '''
 
 '''
-java --module-path PATH/javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -cp out edu.f1.Main
+java --module-path ../javafx-sdk-25.0.5.1/lib --add-modules javafx.controls -cp out edu.f1.Main
 '''
 
 ## Program inputs
