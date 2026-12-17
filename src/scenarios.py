@@ -104,7 +104,7 @@ def load_scenario(sid):
 # @param rng - random.Random with a fixed seed
 # @output (request, params)
 def random_stop(rng):
-    # we have random crew speeds, debris about 30% of the time, and the traffic about a third of the time.
+    # we have random crew speeds, debris about 30% of the time, and the traffic about 30% of the time 
     # here we are picking a random number and using it as a seed, so we get a different crew for each stop
     params = PitParams(make_crew(rng.randint(0, 1000000)))
     
