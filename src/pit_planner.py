@@ -2,7 +2,7 @@
 
     Three jobs:
       1. Path -> plan : turn the search's answer into an ordered, time-stamped plan
-      2. STRIPS rules : write every action as "what must be true first" + "what it changes"
+      2. STRIPS rules 
       3. Simulator    : replay the plan step by step with those rules, as an independent
                         check that every step is allowed and the car really gets released
 '''
@@ -16,7 +16,6 @@ class Strips(object):
 
     # @author AIPython (stripsProblem.py)
     # @task Stores one STRIPS action
-    # @lab Got from AIPython stripsProblem.py - the STRIPS action class from AIPython's planning chapter
     # @param name - action name, preconds - {feature: value} that must hold first, effects - {feature: value} the action makes true, cost - cost of the action
     # @output None
     def __init__(self, name, preconds, effects, cost=1):
@@ -27,7 +26,6 @@ class Strips(object):
 
     # @author AIPython (stripsProblem.py)
     # @task Text form of the action, its name
-    # @lab Got from AIPython stripsProblem.py
     # @param none
     # @output string
     def __repr__(self):
@@ -41,7 +39,6 @@ class Step(object):
 
     # @author Jessamine Magalona
     # @task Stores one step of a plan.
-    # @lab Not from a lab - our own small class to hold one line of the plan
     # @param action - action name, wheel - FL/FR/RL/RR or None, member - crew id or None, start - start time (s), end - end time (s)
     # @output None
     def __init__(self, action, wheel, member, start, end):
@@ -53,7 +50,6 @@ class Step(object):
 
     # @author Jessamine Magalona
     # @task Checks whether two steps are identical.
-    # @lab Not from a lab - lets the tests compare two plans with ==
     # @param other - another Step
     # @output True if every field matches
     def __eq__(self, other):
@@ -75,7 +71,6 @@ class Step(object):
 
 # @author Jessamine Magalona
 # @task Walks an AIPython Path backward, then reverses it into an ordered, time-stamped list of Steps with crew assignments.
-# @lab Learned from Lab 3A/3B - print_path() walks the path back to the start and reverses it
 # @param path - Path returned by the searcher (or None)
 # @output list of Steps
 def path_to_plan(path):
@@ -144,7 +139,6 @@ def retime(plan, params, state=None):
 
 # @author Jessamine Magalona
 # @task Turns a plan into numbered lines for the report and the window.
-# @lab Not from a lab - simple f-string printing like the labs' result lines
 # @param plan - list of Steps
 # @output text, one line per step
 def plan_to_text(plan):
@@ -155,20 +149,17 @@ def plan_to_text(plan):
         who = ""
         if s.wheel is not None:
             who = f" {s.wheel} by crew member {s.member}"
-        # :.2f means "show 2 decimal places", e.g. 1.30s.
         lines.append(f"{number}. {s.start:.2f}s -> {s.end:.2f}s  {s.action}{who}")
         number += 1
     # Join every line together with a new line between them.
     return "\n".join(lines)
 
 
-# 2. STRIPS rules (features: car_stopped, car_up, debris_clear, released,
-#    FL/FR/RL/RR = None or the member id, used_0..used_5 = has member m worked?)
+# 2. STRIPS rules 
 
 
 # @author Jessamine Magalona
 # @task Writes every action as an AIPython STRIPS rule (preconditions, effects, cost).
-# @lab Learned from AIPython's STRIPS chapter - each action is a precondition dictionary and an effect dictionary
 # @param params - PitParams (ready crew and speed factors)
 # @output {action name: Strips}
 def build_rules(params):
