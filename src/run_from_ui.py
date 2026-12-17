@@ -31,12 +31,13 @@ EVENTS = {
 def read_choices():
     # when the window runs this file, it types something like:
     #     python3 src/run_from_ui.py S6 astar E default
+    # Notes for understanding: 
     # sys.argv is a list of those words after "python3":
-    #     sys.argv[0] = "src/run_from_ui.py"   (the file name)
-    #     sys.argv[1] = "S6"                   (scenario)
-    #     sys.argv[2] = "astar"                (algorithm)
-    #     sys.argv[3] = "E"                    (cost mode)
-    #     sys.argv[4] = "default"              (event)
+    # sys.argv[0] = "src/run_from_ui.py"   (the file name)
+    # sys.argv[1] = "S6"                   (scenario)
+    # sys.argv[2] = "astar"                (algorithm)
+    # sys.argv[3] = "E"                    (cost mode)
+    # sys.argv[4] = "default"              (event)
 
     # start with the defaults, in case something is missing
     sid = "S1"
