@@ -35,7 +35,7 @@ Action times:
 | S1 | Baseline | none | a normal stop | GO, 2.28s stationary (3.28s total) |
 | S2 | Debris | debris in the box | H7: debris cleared before raise_car | GO, 3.08s stationary (4.08s total), 8 actions |
 | S3 | Impossible request | time limit 1.5s | constraint failure: the limit cannot be met | NO-GO, best possible stationary time 2.28s |
-| S4 | Rain | rain, request `intermediate` | H6: wet track needs intermediates | GO, 2.28s best case |
+| S4 | Rain | rain, request intermediate | H6: wet track needs intermediates | GO, 2.28s best case |
 | S5 | Lane traffic | lane clear at 3.5s | H4: no release into traffic | GO, one 0.52s hold (2.98s to 3.50s), released at 3.80s |
 | S6 | Stuck nut | debris, 5.0s limit, scripted stuck nut on FR | uncertainty: event alert and replan (D5) | GO with 1 replan, 6.58s total (5.58s stationary), warning over the limit |
 | S7 | Three crew | only members 0, 1, 2 ready | H5: each crew member changes one wheel | NO-GO, H5 |
