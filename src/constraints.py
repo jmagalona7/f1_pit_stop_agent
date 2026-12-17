@@ -2,7 +2,7 @@
       - Hard Rules H1 to H7 : plan is invalid if it does not pass these rules
       - Soft Rules S1 to S3 : these are scored, lower score = better (treating them as penalties)
 
-    We use concepts from Labs 4.1 and 4.2.
+    We use concepts from Labs 4.1 and 4.2 for help to complete this. 
     We go through the rules one at a time with if statements and every rule that fails gets written into a list.
     An empty list means the plan passed all of our constraints.
 '''
