@@ -132,7 +132,7 @@ class PitOrganizer(Displayable):
     # @task Runs the 10-step Coordinator Policy : validate input, early checks (D1),
     #       middle agents, search (D2), validate plans (D3), choose under uncertainty (D4),
     #       execute through the monitor, replan on events (D5), then update memory. Every decision goes in the trace.
-    # @lab Learned from Lab 2 where the top layer sends commands down and retries on failure and Lab 4.3 which replans after a new percept)
+    # @lab Learned from Lab 2 where the top layer sends commands down and retries on failure
     # @param request - the pit request, params - PitParams, events - scripted wheel outcomes or None
     # @output result dictionary : status, plan, times, warning, soft score, backup, execution log, and trace
     def run(self, request, params, events=None):
