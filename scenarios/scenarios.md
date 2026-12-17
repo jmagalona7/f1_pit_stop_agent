@@ -40,6 +40,6 @@ Action times:
 | S6 | Stuck nut | debris, 5.0s limit, scripted stuck nut on FR | uncertainty: event alert and replan (D5) | GO with 1 replan, 6.58s total (5.58s stationary), warning over the limit |
 | S7 | Three crew | only members 0, 1, 2 ready | H5: each crew member changes one wheel | NO-GO, H5 |
 | S8 | Memory | member 0 has 10 slow results in memory; all wheels scripted normal | memory changing the choice (mode B vs mode E) | mode B uses member 0; mode E avoids member 0 |
-| S9 | No intermediates | rain, request `intermediate`, 0 intermediate sets | H6 with no wet tires in stock | NO-GO, H6 |
+| S9 | No intermediates | rain, request intermediate, 0 intermediate sets | H6 with no wet tires in stock | NO-GO, H6 |
 
 S1, S3 and S6 are the demo cases: the baseline, the constraint failure and the uncertainty case.
