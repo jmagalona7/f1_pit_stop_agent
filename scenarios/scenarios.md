@@ -16,7 +16,7 @@ Each one starts from the baseline stop (S1) and changes only the inputs it tests
 | Pit lane clear at | 0.0s (no traffic) |
 | Tires in stock | medium: 2 sets, intermediate: 1 set |
 | Pit-lane speed | 78 km/h (limit 80 km/h) |
-| Brake temperatures | 500°C on each wheel (safe window 200–1000°C) |
+| Brake temperatures | 500°C on each wheel (safe window 200–1000C) |
 | Time limit | none |
 | Memory | empty (starting chances: 88% normal, 10% slow, 2% stuck) |
 | Wheel outcomes | random, seed 42 |
