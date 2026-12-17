@@ -23,17 +23,18 @@ import java.util.List;
 /*
  * User interface for the F1 Pit Stop Agent.
  * The window is written in JavaFX, but the agent itself is in Python.
- * When RUN PIT STOP is clicked, this window starts the Python file src/run_from_ui.py with the dropdown choices, reads everything it prints,
- * and puts each part into the right panel. So the window always shows the real results from the same Pit Organizer that main.py uses.
+ * When RUN PIT STOP is clicked, this window starts the Python file src/run_from_ui.py with the dropdown choices, it will read everything it prints,
+ * and then it will put information into the different panels on the screen.
+ * The window always shows the same results from the same Pit Organizer that main.py uses (which is the output ran in the terminal.
  */
 public class Main extends Application {
 
-    // Status panels - filled in with the agent's real results after each run
+    // Status panels which get filled in with the agent's results after each run
     private Label carInfo;
     private Label crewInfo;
     private Label agentInfo;
 
-    // Where the comparison table, the plan and the decision trace are shown
+    // this is where the comparison table, the plan and the decision trace are shown
     private TextArea output;
 
     // The dropdowns
@@ -44,7 +45,7 @@ public class Main extends Application {
 
     private Button runButton;
 
-    // Text shown before anything has been run (and after RESET)
+    // text shown before anything has been run and after the Reset button is hit 
     private static final String CAR_START =
         "Weather: -\n" + "Pit Lane: -\n" + "Debris: -\n" + "Brakes: -";
     private static final String CREW_START =
@@ -59,13 +60,13 @@ public class Main extends Application {
         "Choose a scenario, algorithm, cost mode and event, then click RUN PIT STOP.";
 
     // @author John Wagner
-    // @task Builds the window: title, dropdowns, the three status panels, buttons and results box
+    // @task Builds the window (title, dropdowns, the three status panels, buttons and results box)
     // @param stage - the window JavaFX gives us
     // @output None
     @Override
     public void start(Stage stage) {
 
-        // Main title
+        // main title
         Label title = new Label("F1 PIT WALL");
 
         title.setStyle(
@@ -83,7 +84,7 @@ public class Main extends Application {
             "-fx-font-size: 12px;"
         );
 
-        // Dropdowns - the inputs the agent is run with
+        // dropdowns - the inputs the agent is run with
         scenarioBox = new ComboBox<String>();
         scenarioBox.getItems().addAll(
             "S1 - Baseline",
@@ -152,12 +153,12 @@ public class Main extends Application {
             output.setText(OUTPUT_START);
         });
 
-        // Information panels
+        // information panels
         VBox carPanel = createPanel(carStatus, carInfo);
         VBox crewPanel = createPanel(crewStatus, crewInfo);
         VBox agentPanel = createPanel(agentStatus, agentInfo);
 
-        // Arrange panels horizontally
+        // arrange the panels horizontally
         HBox panels = new HBox(20);
         panels.getChildren().addAll(
             carPanel, crewPanel, agentPanel
@@ -165,7 +166,7 @@ public class Main extends Application {
 
         panels.setAlignment(Pos.CENTER);
 
-        // Arrange buttons
+        // arrange buttons
         HBox buttons = new HBox(15);
         buttons.getChildren().addAll(
             runButton, resetButton
@@ -173,7 +174,7 @@ public class Main extends Application {
 
         buttons.setAlignment(Pos.CENTER);
 
-        // Output box - comparison table, plan, what happened, and the decision trace
+        // output box includes the comparison table, plan, what happened, and the decision trace
         output = new TextArea(OUTPUT_START);
         output.setEditable(false);
         output.setWrapText(false);
@@ -185,7 +186,7 @@ public class Main extends Application {
         );
         VBox.setVgrow(output, Priority.ALWAYS);
 
-        // Main layout
+        // the main layout
         VBox mainLayout = new VBox(20);
 
         mainLayout.setPadding(new Insets(30));
@@ -217,12 +218,12 @@ public class Main extends Application {
     }
 
     // @author John Wagner
-    // @task Reads the dropdowns and runs the agent in the background so the window doesn't freeze
+    // @task Reads the dropdowns and runs the agent in the background so the window won't freeze
     // @param none
     // @output None
     private void runPitStop() {
 
-        // Turn the dropdown text into the words the Python file expects
+        // turns the dropdown text into the words that the python file will except
         String scenario = scenarioBox.getValue().split(" ")[0];     
         String algorithm;
         if (algorithmBox.getValue().equals("UCS"))
@@ -236,7 +237,7 @@ public class Main extends Application {
         String mode = modeBox.getValue().substring(0, 1);            
         String event = eventCode(eventBox.getValue());
 
-        // Show that it's working (the agent takes a second or two)
+        // showing that it's working - so the user knows its running
         agentInfo.setText(
             "Coordinator: Processing Request\n" +
             "Search: Running\n" +
@@ -247,7 +248,7 @@ public class Main extends Application {
         output.setText("Running " + scenario + " ...");
         runButton.setDisable(true);
 
-        // Run Python in the background so the window doesn't freeze,
+        // running python in the background so the window doesn't freeze,
         // then put the results on screen (JavaFX must update on its own thread)
         Thread worker = new Thread(() -> {
             String result = runAgent(scenario, algorithm, mode, event);
