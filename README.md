@@ -27,7 +27,7 @@ python3 src/run_experiments.py
 python3 src/run_from_ui.py S6 astar E default
 '''
 
-To open the window/UI (the unzipped JAVAFX should be in the same place as your project folder):
+To open the window/UI (the unzipped JAVAFX should be in the same place as your project folder) runs these two commands:
 
 - This means if your project is on your Desktop the unzipped file should also be in your Desktop. 
 
