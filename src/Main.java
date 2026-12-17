@@ -220,7 +220,7 @@ public class Main extends Application {
             "-fx-background-color: #17191f;"
         );
 
-        // Create scene (taller than before so the dropdowns and results box fit)
+        // Create scene 
         Scene scene = new Scene(mainLayout, 1000, 900);
 
         // Display application
