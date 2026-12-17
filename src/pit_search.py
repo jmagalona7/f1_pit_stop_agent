@@ -189,7 +189,6 @@ class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task sets up the pit stop as an AIPython search problem
-    # @lab Learned from Labs 3A and 3C - we fill in AIPython's Search_problem the same way the labs graph problems did 
     # @param params - PitParams for the stop, start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds} per wheel change, use_heuristic - True = A*, False = UCS (h=0)
     # @output None
     def __init__(self, params, start=None, wheel_cost=None, use_heuristic=True):
@@ -233,7 +232,6 @@ class PitStopProblem(Search_problem):
     # @author Jessamine Magalona
     # @task Lists every legal action from state s as an AIPython Arc, 
     # implemented in the design's fixed order: approach, clear debris, raise, change wheel (wheel outer loop, member inner loop), release, or hold until the lane is clear.
-    # @lab Learned from Lab 3B (neighbors are Arcs with costs) and Lab 4.3 (only legal choices: one person per task)
     # @param s - the current PitState
     # @output list of Arc(from_state, to_state, cost, action name)
     def neighbors(self, s):
@@ -300,7 +298,7 @@ class PitStopProblem(Search_problem):
     # @task A* estimate of time left: wheels left x cheapest unused member + 0.3s release.
     #       Never overestimates, so A* finds the same cost as UCS.
     #       Returns 0 for UCS, and infinity if not enough crew are left.
-    # @lab Learned from Lab 3C - an admissible heuristic (never too high) still finds the cheapest path, and scale 0 = UCS
+    # @lab Learned from Lab 3C - an admissible heuristic still finds the cheapest path, and scale 0 = UCS
     # @param s - a PitState
     # @output estimated seconds to the goal
     def heuristic(self, s):
@@ -329,7 +327,6 @@ class PitStopProblem(Search_problem):
 
     # @author Jessamine Magalona
     # @task Copies s and adds the action's time (and updates lane_clear).
-    # @lab Learned from AIPython stripsForwardPlanner - an action makes a new state from a copy of the old one
     # @param s - the current PitState, cost - seconds the action takes
     # @output the new PitState
     def next_state(self, s, cost):
@@ -343,7 +340,7 @@ class PitStopProblem(Search_problem):
 
 # @author Jessamine Magalona
 # @task Runs UCS or A* with AIPython's SearcherMPP (Lab 3C: MPP with h=0 is lowest-cost search) and records the rubric's measurements.
-# @lab Got from Lab 3C's run_search() - make the searcher, call search(), return a dictionary of cost, expanded and path
+# @lab Got from Lab 3C's run_search() 
 # @param params - PitParams, algo - "astar" or "ucs", start - PitState to start from (None = pit-lane entry), wheel_cost - {member: seconds}, or None for best case
 # @output {algo, found, path, cost, expanded, runtime_ms}
 def run_search(params, algo="astar", start=None, wheel_cost=None):
@@ -362,12 +359,3 @@ def run_search(params, algo="astar", start=None, wheel_cost=None):
     if path is not None:
         result["cost"] = round(path.cost, 3)
     return result
-   
-            
-
-      
-      
-            
-            
-            
-            
