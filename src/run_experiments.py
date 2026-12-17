@@ -101,7 +101,7 @@ def uncertainty_table():
     stuck = 0
     replans = 0
     # A different seed each run gives different wheel results, but the same 100
-    # results every time you run this file.
+    # results every time we run the file.
     for seed in range(100):
         request, params, events, memory, name, expected = load_scenario("S2")
         result = PitOrganizer(memory, "astar", "E", seed).run(request, params, {})
