@@ -65,7 +65,10 @@ public class Main extends Application {
         ComboBox<String> eventBox = new ComboBox<String>();
         eventBox.getItems().addAll("Scenario default", "Random", "Stuck nut FR", "Slow wheel RL", "All normal");
         eventBox.setValue("Scenario default");
-
+        scenarioBox.setPrefWidth(220);
+        algorithmBox.setPrefWidth(220);
+        modeBox.setPrefWidth(220);
+        eventBox.setPrefWidth(220);
         // put the dropdowns side by side
         HBox choices = new HBox(20);
         choices.getChildren().addAll(scenarioBox, algorithmBox, modeBox, eventBox);
