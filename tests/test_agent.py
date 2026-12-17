@@ -28,7 +28,7 @@ def close(a, b):
 
 
 # @author John Wagner
-# @task Lists the members who change a wheel in a plan (sorted).
+# @task Lists the members who change a wheel in a plan, sorted
 # @param plan - list of Steps
 # @output sorted list of ids
 def members_in(plan):
@@ -36,18 +36,17 @@ def members_in(plan):
     for step in plan:
         if step.action == "change_wheel":
             members.append(step.member)
-    # Sorted, so we can compare with a list like [0, 1, 2, 3] no matter the wheel order.
+    # sorted, so we can compare with a list no matter the wheel order
     return sorted(members)
 
 
 # @author John Wagner
-# @task Runs one scenario through the Pit Organizer.
-# @lab Learned from Lab 4.2 run_scenario() - one helper to run a whole case
-# @param sid - scenario id, algo - "astar" or "ucs", mode - "E" or "B"
+# @task runs one scenario through the Pit Organizer
+# @param sid - scenario id, algorithim - "astar" or "ucs", mode - "E" or "B"
 # @output the result
-def run(sid, algo="astar", mode="E"):
+def run(sid, algorithim="astar", mode="E"):
     request, params, events, memory, name, expected = load_scenario(sid)
-    return PitOrganizer(memory, algo, mode).run(request, params, events)
+    return PitOrganizer(memory, algorithim, mode).run(request, params, events)
 
 
 
@@ -66,7 +65,7 @@ def test_T1_baseline():
 
 
 # @author Jessamine Magalona
-# @task Design worked trace: debris gives 8 actions, 4.08s, clear_debris before raise_car.
+# @task design worked trace - debris gives 8 actions, 4.08s, clear_debris before raise_car.
 # @param none
 # @output prints Passed
 def test_worked_trace_with_debris():
