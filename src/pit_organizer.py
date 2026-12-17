@@ -19,7 +19,7 @@ from uncertainty import wheel_costs, member_probs, expected_plan_delay, choose, 
 from middle_agents import TireSupplyAgent, CarApproachAgent, HazardAgent, CrewTaskAgent
 from pit_executor import SafetyMonitor
 
-# most times we will replan in one stop before giving up (stops an endless loop)
+# most times we will replan in one stop before giving up, which stops an endless loop
 MAX_REPLANS = 4
 
 # copied from AIPython
@@ -39,7 +39,7 @@ class Displayable(object):
 '''decision log - one row per call/decision'''
 class Trace(Displayable):
     # this will turn off the extra status messages when running
-    # (the reporter prints the whole trace nicely at the end instead)
+    # the reporter prints the whole trace nicely at the end instead
     max_display_level = 0
 
     # @author John Wagner
@@ -51,17 +51,15 @@ class Trace(Displayable):
 
     # @author John Wagner
     # @task Adds one decision with its reason, prints it if display level allows
-    # @lab Learned from Lab 5.1 explain() - keep the reason for every conclusion so the agent can explain itself
     # @param module - who decided, decision - "D1: continue", reason - why
     # @output None
     def add(self, module, decision, reason):
-        # Each row is numbered so the trace reads in order: [1], [2], [3]...
+        # Each row is numbered so the trace reads in order
         self.rows.append({"n": len(self.rows) + 1, "module": module, "decision": decision, "reason": reason})
         self.display(1, f"[{len(self.rows)}] {module}: {decision} -- {reason}")
 
 # @author John Wagner
 # @task Lists the members who change a wheel in a plan
-# @lab Not from a lab - a helper for the trace text
 # @param plan - list of steps
 # @output text like "0,1,2,3"
 def crew_of(plan):
@@ -69,7 +67,7 @@ def crew_of(plan):
     for step in plan:
         if step.action == "change_wheel":
             members.append(str(step.member))
-    # Glue the ids together with commas, e.g. ["0", "1"] -> "0,1".
+    # Glue the ids together with commas
     return ",".join(members)
 
 # @author John Wagner
@@ -91,7 +89,6 @@ def suggest_fix(reason):
 
 # @author John Wagner
 # @task Builds the result returned when a request is rejected.
-# @lab Not from a lab - one place to build every rejection so they all look the same
 # @param trace - the Trace, reason - why, min_stationary - best possible time (s) or None, fix - suggested fix or None, status - "rejected" or "error"
 # @output {status, reason, min_stationary, fix, trace}
 def reject(trace, reason, min_stationary=None, fix=None, status="rejected"):
@@ -101,16 +98,15 @@ def reject(trace, reason, min_stationary=None, fix=None, status="rejected"):
 
 # @author John Wagner
 # @task Writes the backup plan for a stuck nut, naming the spare crew.
-# @lab Not from a lab - from our design's backup plan
 # @param plan - list of Steps, ranked - crew ranked by cost
 # @output text
 def backup_text(plan, ranked):
-    # Who is working this stop...
+    # Who is working this stop
     used = []
     for step in plan:
         if step.action == "change_wheel":
             used.append(step.member)
-    # ...and who is left over as a spare (fastest first, because ranked is sorted).
+    # and then who is left over as a spare (fastest first, because ranked is sorted).
     spares = []
     for m in ranked:
         if m not in used:
@@ -132,11 +128,11 @@ class PitOrganizer(Displayable):
         self.mode = mode
         self.seed = seed
 
-    # @author John Wagner
+    # @author John Wagner (Mackenzie Assisted) 
     # @task Runs the 10-step Coordinator Policy : validate input, early checks (D1),
     #       middle agents, search (D2), validate plans (D3), choose under uncertainty (D4),
     #       execute through the monitor, replan on events (D5), then update memory. Every decision goes in the trace.
-    # @lab Learned from Lab 2 (top layer sends commands down and retries on failure), Lab 4.3 (replan after a new percept) and Lab 4.2 (check first, reject if impossible, then carry out)
+    # @lab Learned from Lab 2 where the top layer sends commands down and retries on failure and Lab 4.3 which replans after a new percept)
     # @param request - the pit request, params - PitParams, events - scripted wheel outcomes or None
     # @output result dictionary : status, plan, times, warning, soft score, backup, execution log, and trace
     def run(self, request, params, events=None):
@@ -201,7 +197,7 @@ class PitOrganizer(Displayable):
         # Step 6 - can the time limit be met at all
         # Smallest stationary time any plan can reach (best case, no delays).
         # The best-case plan is the fastest stop possible. If even that is too slow
-        # for the requested limit, there's no point going on -- say so right away.
+        # for the requested limit, there's no point going on so we state that right away.
         min_stationary = round(found["B"]["cost"] - APPROACH_TIME, 3)
         if params.max_time is not None and min_stationary > params.max_time:
             tr.add("Pit Organizer", "D2: REJECT",
@@ -279,7 +275,7 @@ class PitOrganizer(Displayable):
         backup = backup_text(plan, crew["ranked_by_cost"])
 
 
-        # Step 9 - execute through the safety monitor
+        # Step 9 - execute through the pit executor
         # Hand the plan to the monitor to actually do the stop.
         monitor = SafetyMonitor(params, self.memory, self.seed, events)
         running = plan # the plan the monitor is currently executing
@@ -364,7 +360,6 @@ class PitOrganizer(Displayable):
 
 # @author John Wagner
 # @task Runs UCS and A* on the same stop and checks each plan is valid.
-# @lab Got from Labs 3A-3C comparison_table() / experiments - run each searcher on the same problem and record the results side by side
 # @param params - PitParams, memory - Memory, mode - "B" or "E"
 # @output list of {algo, found, cost, expanded, runtime_ms, valid}
 def compare_algorithms(params, memory, mode="B"):
