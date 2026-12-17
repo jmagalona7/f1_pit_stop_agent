@@ -1,12 +1,11 @@
 ''' Tests for the F1 Pit Stop Agent
-    - Each test sets up a case we worked out, runs the code on it, and uses assert to check the answer. 
-    - If an assert is wrong the program stops with an error, so if every test prints Passed then everything works.
+    - each test sets up a case we worked out,runs, and uses assert to check the answer 
 '''
 
 import random
 import sys
 
-# our code is in the src folder not in tests so were pointing to that
+# our code is in the src folder, not in tests, so we tell Python to look there
 sys.path.insert(0, "src")
 
 from pit_state import PitParams
@@ -20,11 +19,11 @@ from pit_organizer import PitOrganizer
 
 
 
-# Helper functions - used by the tests below
+# Helper functions (used by the tests below)
 
 
 # @author John Wagner
-# @task checks two times are basically the same (less than 0.005 apart) since decimals are never exact
+# @task Checks two times are basically the same (less than 0.005 apart), since decimals are never exact
 # @param a - a time, b - a time
 # @output True or False
 def close(a, b):
@@ -32,7 +31,7 @@ def close(a, b):
 
 
 # @author John Wagner
-# @task makes a list of the crew members who change a wheel in a plan, smallest number first
+# @task Makes a list of the crew members who change a wheel in a plan, smallest number first
 # @param plan - list of Steps
 # @output sorted list of member numbers, like [0, 1, 2, 3]
 def members_in(plan):
@@ -45,8 +44,8 @@ def members_in(plan):
     return members
 
 
-# @author Mackenzie Mann
-# @task runs one scenario through the whole agent (the Pit Organizer)
+# @author John Wagner
+# @task Runs one scenario through the whole agent (the Pit Organizer)
 # @param sid - scenario id like "S1", algorithm - "astar" or "ucs", mode - "E" or "B"
 # @output the result dictionary from the Pit Organizer
 def run(sid, algorithm="astar", mode="E"):
@@ -57,7 +56,6 @@ def run(sid, algorithm="astar", mode="E"):
 
 
 # Search tests (Jessamine)
-
 
 # @author Jessamine Magalona
 # @task T1: a normal dry stop takes 3.28s in total and uses the 4 fastest crew (0, 1, 2, 3)
@@ -90,8 +88,7 @@ def test_worked_trace_with_debris():
         names.append(step.action)
 
     assert len(plan) == 8
-    #plan[-1] is the last step
-    assert close(plan[-1].end, 4.08)          
+    assert close(plan[-1].end, 4.08)          # plan[-1] is the last step
     # .index() gives the position in the list, so a smaller number means it happened first
     assert names.index("clear_debris") < names.index("raise_car")
     print("Passed worked trace with debris")
@@ -103,13 +100,10 @@ def test_worked_trace_with_debris():
 # @output prints Passed
 def test_T2_alternative_plan():
     factors = dict(FACTORS)
-     
-    # member 2 is now the slowest person
-    factors[2] = 1.4                          
+    factors[2] = 1.4                          # member 2 is now the slowest person
     result = run_search(PitParams(factors), "astar")
     plan = path_to_plan(result["path"])
     assert members_in(plan) == [0, 1, 3, 4]
-     
     # the cost includes the 1.0s drive in, so take it off to get the stationary time
     stationary = result["cost"] - 1.0
     assert close(stationary, 2.36)
@@ -159,8 +153,7 @@ def test_ucs_and_astar_agree():
 # @param none
 # @output prints Passed
 def test_no_path_with_three_crew():
-    #only members 0,1,2 are ready
-    params = PitParams(dict(FACTORS), (0, 1, 2))      
+    params = PitParams(dict(FACTORS), (0, 1, 2))      # only members 0, 1 and 2 are ready
     result = run_search(params, "ucs")
     assert result["found"] == False
     assert result["path"] is None
@@ -215,14 +208,14 @@ def test_simulator():
 # @param none
 # @output list of Steps
 def good_plan():
-    #action,wheel,member,start,end
-    return [Step("approach_and_stop",None, None, 0.0, 1.0),
-            Step("clear_debris",None, None, 1.0, 1.8),
+    # action,wheel,member,start,end
+    return [Step("approach_and_stop",None, None, 0.0,1.0),
+            Step("clear_debris",None, None, 1.0,1.8),
             Step("raise_car",None, None, 1.8, 2.1),
-            Step("change_wheel","FL", 0, 2.1,  2.46),
-            Step("change_wheel", "FR", 1, 2.46, 2.86),
+            Step("change_wheel","FL", 0, 2.1, 2.46),
+            Step("change_wheel","FR", 1,2.46, 2.86),
             Step("change_wheel","RL", 2,2.86, 3.3),
-            Step("change_wheel","RR", 3,3.3,  3.78),
+            Step("change_wheel","RR", 3, 3.3,  3.78),
             Step("lower_car_and_release", None, None, 3.78, 4.08)]
 
 
@@ -305,9 +298,8 @@ def test_early_checks():
     print("Passed early checks")
 
 
-# ---------------------------------------------------------------
+
 # Uncertainty and memory tests (Mackenzie)
-# ---------------------------------------------------------------
 
 # @author Mackenzie Mann
 # @task Someone with no history has an expected delay of 0.11s; after 5 slow wheels out of 5 it is 0.273s
@@ -384,7 +376,7 @@ def test_memory():
 
 
 
-# Whole-agent tests (John): run full scenarios through the Pit Organizer
+# Whole-agent tests (John)
 
 
 # @author John Wagner
@@ -523,17 +515,17 @@ def test_all():
     test_no_path_with_three_crew()
     test_heuristic_at_start()
     test_simulator()
-     
+    
     # constraints
     test_T3_to_T6_violations()
     test_early_checks()
-     
+    
     # uncertainty and memory
     test_probabilities()
     test_T8_best_case_vs_expected()
     test_seeded_and_replan_rules()
     test_memory()
-     
+    
     # whole agent
     test_T7_impossible_request()
     test_rejections()
@@ -548,6 +540,3 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
-
-
-
