@@ -47,7 +47,7 @@ public class Main extends Application {
             "-fx-font-size: 12px;"
         );
 
-        // the four dropdowns - these are the choices the agent runs with
+        // the four dropdowns - these are the choices the agent takes
         ComboBox<String> scenarioBox = new ComboBox<String>();
         scenarioBox.getItems().addAll("S1 - Baseline", "S2 - Debris", "S3 - 1.5s limit (impossible)",
                                       "S4 - Rain", "S5 - Lane traffic", "S6 - Stuck nut",
