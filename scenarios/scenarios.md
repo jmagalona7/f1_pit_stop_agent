@@ -8,7 +8,7 @@ Each one starts from the baseline stop (S1) and changes only the inputs it tests
 
 | Input | Value |
 |-------|-------|
-| Request | 4 tires, compound `medium` |
+| Request | 4 tires, compound medium |
 | Crew speed factors | member 0: 0.9, 1: 1.0, 2: 1.1, 3: 1.2, 4: 1.3, 5: 1.4 (wheel time = 0.4s × factor, so 0.36s to 0.56s) |
 | Ready crew | 0, 1, 2, 3, 4, 5 |
 | Weather | dry |
