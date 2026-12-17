@@ -2,7 +2,7 @@
       - Carries out the plan step by step. 
         Decides each wheel's outcome, checks the lane is clear before release, and then alerts the pit organizer agent when it must replan. 
     
-      - it runs each step in the plan in order and keeps the real clock, it will draw each wheel's outcome from the uncertainty model, 
+      - it runs each step in the plan in order and keeps the real clock, it will draw each wheel's outcome from the uncertainty model 
       - it will record each outcome into memory which is held in the uncertainity file, 
         records each outcome in memory, then rechecks hard constraint H4 before release (lane clear),
         and it stops and sends an alert up when should_replan says to do so.
@@ -28,7 +28,7 @@ class Environment(object):
 
     # @author AIPython (agents.py)
     # @task Does an action and returns what happened.
-    # @lab Lab 2's layers talk to each other through do()
+    # @lab Lab 2's layers talk to each other through the do() function
     # @param action - the action to do
     # @output percept
     def do(self, action):
@@ -107,7 +107,7 @@ class SafetyMonitor(Environment):
                     del self.events[step.wheel]
                     source = "scripted event"
 
-                # otherwise roll the dice using this member's chances from memory
+                # otherwise run a random check using this member's chances from memory
                 else:
                     probs = member_probs(self.memory.counts(step.member))
                     outcome = sample_outcome(probs, self.rng)
